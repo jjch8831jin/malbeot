@@ -137,6 +137,7 @@ header{flex-wrap:wrap}
 @media(min-width:700px){#talk .k,#talk .mine .k,#talk .you:last-child .k{font-size:clamp(42px,4.3vw,58px)}.nw,.nw:last-child{font-size:42px}.vs,.vs:last-child{font-size:48px}}
 @media(min-width:700px) and (max-height:760px){#talk .k,#talk .mine .k,#talk .you:last-child .k{font-size:38px}}
 @media(max-height:520px){.nw,.nw:last-child,.vs,.vs:last-child{font-size:28px}}
+.film:not(.pc) #subs{font-size:calc(34px*var(--s,1))}/* 폰 영화: 대사가 오래 남게 */
 </style></head><body>
 <div id="app">
 <header><h1>말벗 안경</h1><div id="tabs" role="tablist"><button role="tab" data-m="talk">대화</button><button role="tab" data-m="film">영화</button><button role="tab" data-m="song">노래</button><button role="tab" data-m="news">뉴스</button></div><button id="lang" aria-haspopup="true" aria-expanded="false"><span></span><svg width="16" height="16" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 9l7 7 7-7"/></svg></button><button id="keyBtn">API 키</button><div id="st" role="status">멈춤</div></header>
@@ -333,7 +334,7 @@ function shown(l){
 function drawCaps(){
   if(mode==='talk')return;const l=caps[mode],lines=shown(l);
   if(mode==='film'){
-    const v=lines.slice(-3),el=$('#subs'),c=v.at(-1);if(l.length>80)l.splice(0,l.length-60);
+    const v=lines.slice(-14),el=$('#subs'),c=v.at(-1);if(l.length>80)l.splice(0,l.length-60);
     el.innerHTML=c?v.slice(0,-1).map(t=>`<div class="old">${esc(t.ko)}</div>`).join('')+`<div><div class="cur">${esc(c.ko)}</div><div class="src">${esc(c.en)}</div></div>`:empty();
     const pad=parseFloat(getComputedStyle(el).paddingBottom),now=el.lastElementChild;
     for(let z=1;z>=.5;z-=.06){el.style.setProperty('--s',z);if(now.offsetHeight<=el.clientHeight-pad)break}/* 지금 자막 하나가 넘칠 때만 줄임 */
