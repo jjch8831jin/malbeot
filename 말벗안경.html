@@ -526,9 +526,9 @@ const V=Object.assign(Object.create(U),{
     else if(u.t?.head)this.seal(u,[]);
     else if(u.t){const i=this.list.indexOf(u.t);if(i>=0)this.list.splice(i,1);this.draw()}
     u.done=true},
-  /* 영화: 띄어쓰기 없는 말(일본말·중국말·태국말)은 문장째로. 아주 길 때만 낱말 사이에서 끊음 */
+  /* 영화·뉴스: 띄어쓰기 없는 말(일본말·중국말·태국말)은 문장째로. 아주 길 때만 낱말 사이에서 끊음 */
   cutAt(w){
-    if(mode!=='film'||!w.some(x=>HAS.test(x)||SEA.test(x)))return U.cutAt.call(this,w);
+    if(!w.some(x=>HAS.test(x)||SEA.test(x)))return U.cutAt.call(this,w);
     for(let i=3;i<=w.length-2;i++)if(/[.?!。？！]["”’」]?$/.test(w[i-1]))return i;
     if(w.length<60)return 0;
     const at=new Set([...new Intl.Segmenter('ja',{granularity:'word'}).segment(w.join(''))].map(x=>x.index));let word=0,part=0,stop=0,txt='';
@@ -537,8 +537,8 @@ const V=Object.assign(Object.create(U),{
       if(/(です|ます|ました|でした|ません|でしょう|ください|だよ|だね|よね|のよ|わよ)$/.test(txt)&&!/^[がけかしよねのと]/.test(w[i]))stop=i}
     return stop||part||word||52},
   /* 조사로 끝나 말이 덜 끝난 일본말. 곧이어 나오는 말과 한 줄로 합쳐 다시 번역 */
-  open(x){return mode==='film'&&/[\u3040-\u30ff]/.test(x)&&(/(は|が|を|に|へ|と|も|や|ば|ら|っ|お|ご|、)$/.test(x)||x.length>=10&&/[てで]$/.test(x))},
-  join(rest){const p=this.list.at(-1);if(mode!=='film'||!p?.open||Date.now()-p.end>2000||p.en.length+rest.length>58||!HAS.test(rest.join('')))return null;
+  open(x){return /[\u3040-\u30ff]/.test(x)&&(/(は|が|を|に|へ|と|も|や|ば|ら|っ|お|ご|、)$/.test(x)||x.length>=10&&/[てで]$/.test(x))},
+  join(rest){const p=this.list.at(-1);if(!p?.open||Date.now()-p.end>2000||p.en.length+rest.length>58||!HAS.test(rest.join('')))return null;
     p.head=p.en;p.open=p.sealed=false;p.v++;return p}
 });
 for(const[k,a,b]of[['long',15,18],['cut',12,14],['comma',7,9]])Object.defineProperty(V,k,{get:()=>mode==='news'?b:a});
