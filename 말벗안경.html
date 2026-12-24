@@ -145,6 +145,18 @@ header{flex-wrap:wrap}
 /* 지금 번역되는 문장 색 */
 .cur,.vs.vs:last-child>div:first-child{color:#ffc845}
 .nw.nw:last-child>div:first-child,#talk .you:last-child .k{color:#e66a00}
+/* 한국말로 듣기 */
+#ear.on{color:#fff;background:var(--mine);border-color:var(--mine)}
+#ear{border-radius:16px;padding:6px 10px}
+.film #ear,.songv #ear,.view.pc #ear,[data-s=ear]{display:none!important}.newsv.pc [data-s=ear]{display:flex!important}
+#srcs [data-s=ear].on{background:var(--mine);border-color:var(--mine)}
+@media(max-width:699px){body:not(.view) #ctl{grid-template-columns:repeat(4,auto);justify-content:space-between;padding-left:8px;padding-right:8px}
+body:not(.view) .b{font-size:15px;padding:6px 4px}body:not(.view) #ear{padding:6px 7px}body:not(.view) #mic{order:0}body:not(.view) #ear{order:-1}body:not(.view) #sideBtn{order:-2}
+}
+.newsv:not(.pc) #ctl{grid-template-columns:1fr auto 1fr}.newsv #mic{grid-column:2}.newsv #ear{grid-column:3}
+@media(max-width:379px){body:not(.view) .b{font-size:13px;gap:4px;padding:6px 2px}body:not(.view) #ear{padding:6px 5px}body:not(.view) #mic .ring{width:72px;height:72px}}
+@media(min-width:700px){body:not(.view) #ctl{gap:8px}#ear{flex-direction:row;gap:10px}body:not(.view) #say{flex-direction:row;gap:10px}}
+@media(max-height:520px){.newsv:not(.pc) #ctl{grid-template-columns:auto;gap:12px;justify-items:center}.newsv #mic,.newsv #ear{grid-column:1}#ear{font-size:15px;flex-direction:column;gap:4px}body:not(.view) #ctl{gap:2px}body:not(.view) #ear{flex-direction:row}body:not(.view) .b{font-size:16px;padding:3px 8px}body:not(.view) #mic .ring{width:56px;height:56px}body:not(.view) .b svg{width:26px;height:26px}}
 </style></head><body>
 <div id="app">
 <header><h1>말벗 안경</h1><div id="tabs" role="tablist"><button role="tab" data-m="talk">대화</button><button role="tab" data-m="film">영화</button><button role="tab" data-m="song">노래</button><button role="tab" data-m="news">뉴스</button></div><button id="lang" aria-haspopup="true" aria-expanded="false"><span></span><svg width="16" height="16" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 9l7 7 7-7"/></svg></button><button id="keyBtn">API 키</button><div id="st" role="status">멈춤</div></header>
@@ -155,7 +167,8 @@ header{flex-wrap:wrap}
 <button class="b" id="sideBtn"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M5 5h14v10.5h-7.5L7.5 19v-3.5H5zM8.5 9h7M8.5 12h4.5"/></svg><i style="font-style:normal">자주 쓰는 말</i></button>
 <button class="b" id="mic" aria-label="듣기 시작"><div class="ring"><svg width="42" height="42" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></div><span>누르면 들음</span></button>
 <button class="b" id="say" disabled><svg width="32" height="32" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>소리로 들려주기</button>
-<div id="srcs"><button data-s="pc"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>컴퓨터 소리 듣기</span></button><button data-s="mic"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span>마이크로 듣기</span></button><button data-s="pip"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15.5h10"/></svg><span>자막 창 띄우기</span></button></div>
+<button class="b" id="ear" aria-pressed="false"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M4 14v-1.5a8 8 0 0 1 16 0V14"/><rect x="3.5" y="13.5" width="4" height="6.5" rx="1.8"/><rect x="16.5" y="13.5" width="4" height="6.5" rx="1.8"/></svg><span>한국말로 듣기</span></button>
+<div id="srcs"><button data-s="pc"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>컴퓨터 소리 듣기</span></button><button data-s="mic"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span>마이크로 듣기</span></button><button data-s="pip"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15.5h10"/></svg><span>자막 창 띄우기</span></button><button data-s="ear"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 14v-1.5a8 8 0 0 1 16 0V14"/><rect x="3.5" y="13.5" width="4" height="6.5" rx="1.8"/><rect x="16.5" y="13.5" width="4" height="6.5" rx="1.8"/></svg><span>한국말로 듣기</span></button></div>
 </nav></div>
 <div id="pick" hidden></div>
 <div id="msg" role="alert" hidden></div>
@@ -367,7 +380,7 @@ async function openPip(){
   d.body.innerHTML='<main><div id="a"></div><div id="b"></div><div id="c"></div></main>';w.addEventListener('pagehide',()=>{pip=null;srcs()});w.addEventListener('resize',drawPip);drawPip();srcs();return true}
 const canPc=!!navigator.mediaDevices?.getDisplayMedia&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);document.body.classList.toggle('pc',canPc);
 let from='mic';
-function srcs(){document.querySelectorAll('#srcs button').forEach(b=>{const k=b.dataset.s,act=k==='pip'?!!pip:on&&from===k;b.classList.toggle('on',act&&k!=='pip');b.hidden=k==='pip'&&(!window.documentPictureInPicture||!!pip);b.lastElementChild.textContent=k==='pip'?'자막 창 띄우기':act?'듣는 중 · 누르면 멈춤':k==='pc'?'컴퓨터 소리 듣기':'마이크로 듣기'})}
+function srcs(){document.querySelectorAll('#srcs button').forEach(b=>{const k=b.dataset.s,act=k==='pip'?!!pip:on&&from===k;b.classList.toggle('on',k==='ear'?EAR.on:act&&k!=='pip');b.hidden=k==='pip'&&(!window.documentPictureInPicture||!!pip);b.lastElementChild.textContent=k==='ear'?'한국말로 듣기':k==='pip'?'자막 창 띄우기':act?'듣는 중 · 누르면 멈춤':k==='pc'?'컴퓨터 소리 듣기':'마이크로 듣기'})}
 async function setMode(m){
   if(m===mode)return;const was=on;if(was)stop();mode=m;
   document.body.classList.toggle('view',m!=='talk');document.body.classList.toggle('film',m==='film');document.body.classList.toggle('newsv',m==='news');document.body.classList.toggle('songv',m==='song');
@@ -377,7 +390,7 @@ async function setMode(m){
 }
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
 document.querySelector('#tabs button').setAttribute('aria-selected',true);
-$('#srcs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;
+$('#srcs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;if(k==='ear')return EAR.toggle();
   if(k==='pip'){try{await openPip()}catch{msg('자막 창을 띄우지 못했습니다. 다시 눌러 주세요.')}return}
   if(on){const same=from===k;stop();if(same)return}if(starting)return;starting=true;try{await start(k)}finally{starting=false}};
 addEventListener('resize',()=>{if(mode==='talk')return;drawCaps();for(const k of ['#news','#song'])$(k).scrollTop=$(k).scrollHeight});
@@ -469,7 +482,7 @@ const U={
     let t=u.t||this.join(words);if(!t){t={me:false,ko:'',id:u.id};this.list.push(t)}u.t=null;const v=t.v=(t.v||0)+1;
     u.c=(tok(u.text).length-this.left(u,u.text).length)+words.length;u.tail=words.slice(-2).map(norm);
     t.ac?.abort();t.sealed=true;t.en=(t.head||'')+glue(words);t.head='';t.open=!cut&&this.open(t.en);t.end=Date.now();this.draw();this.calls.push(Date.now());const g=gen,put=x=>{if(g===gen&&t.v===v&&x.trim()){t.ko=x.trim();this.draw()}};
-    try{const had=t.ko;put(await this.gist(t.en,this.list.slice(0,this.list.indexOf(t)).slice(-4),x=>had||put(x)))}
+    try{const had=t.ko;put(await this.gist(t.en,this.list.slice(0,this.list.indexOf(t)).slice(-4),x=>had||put(x)));if(g===gen&&t.v===v)EAR.after(t,v)}
     catch(e){if(g!==gen||t.v!==v)return;if(e.key)return bad();if(!t.ko){const i=this.list.indexOf(t);if(i>=0)this.list.splice(i,1);this.draw()}if(e.message)msg(e.message)}
   },
   /* 말하는 도중의 뜻 */
@@ -569,7 +582,7 @@ const SONG={buf:[],ms:0,avg:0,peak:0,q:[],run:false,
       catch(e){if(g===gen){if(e.key){this.run=false;return bad()}msg(e.message)}}}
     this.run=false}
 };
-async function clipCap(wav,g){const l=caps[mode],q=await ask([{text:'PREVIOUS LINES:\n'+l.slice(-4).map(t=>t.en+' => '+t.ko).join('\n')},{inlineData:{mimeType:'audio/wav',data:wav}}],STYLE[mode]+' Here the piece is an audio clip: put its transcript in "heard" and the Korean in "ko"; leave both empty if there is no speech or singing.',VIEWCLIP);if(g===gen&&q.ko){l.push({en:q.heard,ko:q.ko});drawCaps()}}
+async function clipCap(wav,g){const l=caps[mode],q=await ask([{text:'PREVIOUS LINES:\n'+l.slice(-4).map(t=>t.en+' => '+t.ko).join('\n')},{inlineData:{mimeType:'audio/wav',data:wav}}],STYLE[mode]+' Here the piece is an audio clip: put its transcript in "heard" and the Korean in "ko"; leave both empty if there is no speech or singing.',VIEWCLIP);if(g===gen&&q.ko){l.push({en:q.heard,ko:q.ko});drawCaps();EAR.say(q.ko,q.heard)}}
 function bad(){stop();msg(BADKEY);openKey()}
 /* 앞말의 대답을 만드는 동안에도 다음 말을 바로 보냄 (둘까지) */
 async function pump(){
@@ -586,6 +599,7 @@ function take(r,job,cs,end){
   else if(r.kind==='other'&&r.ko){
     if(!job.t){job.t={me:false,ko:r.ko,en:r.heard,id:job.id};let p=talk.length;while(p&&talk[p-1].id>job.id)p--;talk.splice(p,0,job.t);side(false);drawTalk()}
     else if(job.t.ko!==r.ko){job.t.ko=r.ko;drawTalk()}
+    if(!job.said){job.said=true;EAR.say(r.ko,r.heard)}
     const n=list.length;
     if(fresh&&(job.n!==n||end)){const keep=job.n!==undefined,l=list.slice(0,3);job.n=n;shownSeq=job.id;while(!end&&l.length<3)l.push({en:'',ko:'',read:''});show(l,end&&n===1,keep)}
   }
@@ -606,10 +620,11 @@ async function start(want='mic'){
       pcs.getVideoTracks().forEach(t=>t.enabled=false);pcs.getTracks().forEach(t=>t.addEventListener('ended',()=>{pcs?.getTracks().forEach(x=>x.stop());pcs=null;if(on&&from==='pc'){stop();msg('컴퓨터 소리 듣기가 끝났습니다.')}}))}
     stream=new MediaStream(pcs.getAudioTracks());
   }else{
-    const keep=mics?.getAudioTracks()[0],how=mode==='talk'?CLEAN:PLAIN;
+    const keep=mics?.getAudioTracks()[0],how=mode==='talk'?(EAR.on?{...CLEAN,echoCancellation:false}:CLEAN):PLAIN;
     if(keep?.readyState==='live'){keep.enabled=true;/* 한 번 허용한 마이크를 이어 씀 */await keep.applyConstraints(how).catch(()=>{})}
     else try{mics=await navigator.mediaDevices.getUserMedia({audio:how})}
     catch(e){msg(e.name==='NotFoundError'?'마이크를 찾지 못했습니다.':'마이크를 쓸 수 없습니다. 주소창 옆 설정에서 마이크를 허용해 주세요.',9000);return}
+    if(EAR.on)await EAR.phoneMic(how);
     stream=mics;
   }
   from=want;
@@ -619,23 +634,64 @@ async function start(want='mic'){
   src.connect(node);node.connect(ctx.destination);
   if(want==='mic')stream.getTracks()[0].onended=()=>{if(on){stop();msg('마이크가 끊겼습니다. 마이크 단추를 다시 눌러 주세요.')}};
   resetVad();floor=.004;on=true;busy=0;U.u=V.u=null;state();keepOn();
-  SONG.reset();live=mode==='song'?null:new Live({ready(){},partial:t=>on&&!speaking&&now_().partial(t),final:t=>on&&now_().final(t),fail(k){live=null;if(k)return bad();if(on)msg('실시간 연결이 되지 않아 한 문장씩 번역합니다.')}});
+  SONG.reset();live=mode==='song'?null:new Live({ready(){},partial:t=>on&&!speaking&&!EAR.echo(t)&&now_().partial(t),final:t=>on&&!EAR.echo(t)&&now_().final(t),fail(k){live=null;if(k)return bad();if(on)msg('실시간 연결이 되지 않아 한 문장씩 번역합니다.')}});
 }
-function stop(){on=false;gen++;queue=[];SONG.reset();resetVad();live?.close();live=null;clearTimeout(U.tm);U.u?.t?.ac?.abort();U.u?.job?.ac.abort();U.u=null;clearTimeout(V.tm);V.u?.t?.ac?.abort();V.u=null;for(const l of Object.values(caps))for(let i=l.length;i--;)if(!l[i].ko)l.splice(i,1);for(let i=talk.length;i--;)if(!talk[i].me&&!talk[i].ko)talk.splice(i,1);drawTalk();cands=cands.filter(c=>c.en);drawHero();try{node.onaudioprocess=null;src.disconnect();node.disconnect();stream.getTracks().forEach(t=>t.enabled=false);ctx.close()}catch{}lock?.release?.().catch(()=>{});lock=null;state()}
+function stop(){on=false;gen++;EAR.clear();queue=[];SONG.reset();resetVad();live?.close();live=null;clearTimeout(U.tm);U.u?.t?.ac?.abort();U.u?.job?.ac.abort();U.u=null;clearTimeout(V.tm);V.u?.t?.ac?.abort();V.u=null;for(const l of Object.values(caps))for(let i=l.length;i--;)if(!l[i].ko)l.splice(i,1);for(let i=talk.length;i--;)if(!talk[i].me&&!talk[i].ko)talk.splice(i,1);drawTalk();cands=cands.filter(c=>c.en);drawHero();try{node.onaudioprocess=null;src.disconnect();node.disconnect();stream.getTracks().forEach(t=>t.enabled=false);ctx.close()}catch{}lock?.release?.().catch(()=>{});lock=null;state()}
 let starting=false;$('#mic').onclick=async()=>{if(on)return stop();if(starting)return;starting=true;try{await start('mic')}finally{starting=false}};
 
 /* ───── 소리로 들려주기 ───── */
 $('#say').onclick=()=>{
   const c=cands[sel],sy=window.speechSynthesis;if(!c?.en)return;
   if(!sy){msg('이 기기에서는 소리를 낼 수 없습니다.');return}
-  sy.cancel();const l=langOf(c.l)||LANG,u=new SpeechSynthesisUtterance(c.en);u.lang=l.tts;u.rate=.9;
+  EAR.clear();sy.cancel();const l=langOf(c.l)||LANG,u=new SpeechSynthesisUtterance(c.en);u.lang=l.tts;u.rate=.9;
   const all=sy.getVoices(),v=all.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l.k)||(l.k==='id'&&/^in/i.test(v.lang)));u.voice=v.find(v=>v.lang.replace('_','-')===l.tts)||v[0]||null;
   if(all.length&&!v.length&&!/Android/i.test(navigator.userAgent)){msg(`이 기기에 ${l.n} 목소리가 없습니다. 기기의 음성 설정에서 받아 주세요.`);return}
-  let done=false;const end=()=>{if(done)return;done=true;clearTimeout(t);speaking=false;mute=performance.now()+350;state()},t=setTimeout(end,4000+c.en.length*(HAS.test(c.en)||SEA.test(c.en)?260:110));
+  let done=false;const end=()=>{if(done)return;done=true;clearTimeout(t);speaking=false;mute=performance.now()+350;state();EAR.next()},t=setTimeout(end,4000+c.en.length*(HAS.test(c.en)||SEA.test(c.en)?260:110));
   u.onend=end;u.onerror=e=>{const x=e.error;end();if(!/cancel|interrupt/.test(x||''))msg('소리를 내지 못했습니다. 기기의 음성 설정에서 '+l.n+' 목소리를 받아 주세요.')};
   window._u=u;resetVad();speaking=true;state();sy.speak(u);addMine(c);
 };
 window.speechSynthesis?.getVoices();
+
+/* ───── 한국말로 듣기 (이어폰) ───── */
+const EAR={
+  on:store.get('malbeot-ear')==='1',q:[],now:null,past:[],
+  draw(){for(const b of [$('#ear'),$('[data-s=ear]')]){b.classList.toggle('on',this.on);b.setAttribute('aria-pressed',this.on)}},
+  async toggle(){
+    if(!this.on){
+      const v=window.speechSynthesis?.getVoices()||[];
+      if(!window.speechSynthesis||(v.length&&!this.voice()&&!/Android/i.test(navigator.userAgent))){msg('이 기기에 한국말 목소리가 없습니다. 기기의 음성 설정에서 받아 주세요.');return}}
+    this.on=!this.on;store.set('malbeot-ear',this.on?'1':'');this.clear();this.draw();
+    if(this.on){msg('이어폰을 끼고 쓰세요.',3000);this.q.push('이어폰을 끼고 쓰세요.');this.next()}
+    if(on&&from==='mic'&&!starting){starting=true;try{{const k=this.q,w=this.now;this.q=[];this.now=null;stop();this.q=k;this.now=w}await start('mic')}finally{starting=false}}
+  },
+  voice(){return window.speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))||null},
+  /* 덜 끝난 말은 뒷말과 합쳐질 수 있으니 잠깐 기다렸다가 읽음 */
+  after(t,v){const go=()=>{if(t.v===v)this.say(t.ko,t.en)};if(t.open)setTimeout(go,2100);else go()},
+  say(ko,src=''){
+    if(!this.on||!on||!ko||(mode!=='talk'&&mode!=='news')||isKo(src))return;
+    this.q.push(ko);const max=mode==='news'?3:2;while(this.q.length>max)this.q.shift();this.next()},
+  next(){
+    const sy=window.speechSynthesis;if(!this.on||this.now||speaking||!this.q.length)return;
+    const t=this.q.shift(),u=new SpeechSynthesisUtterance(t),n=norm(t);u.lang='ko-KR';u.voice=this.voice();u.rate=[1.05,1.2,1.35,1.45][Math.min(3,this.q.length)];
+    const p={n,till:Infinity};this.past=this.past.filter(x=>x.till>Date.now()).concat(p);
+    const end=()=>{if(this.now!==u)return;this.now=null;p.till=Date.now()+6000;clearTimeout(this.tm);this.next()};
+    this.now=u;clearTimeout(this.tm);this.tm=setTimeout(()=>{sy.cancel();end()},4000+t.length*260);u.onend=u.onerror=end;sy.speak(u)},
+  clear(){this.q=[];for(const x of this.past)x.till=Math.min(x.till,Date.now()+6000);if(this.now){this.now=null;clearTimeout(this.tm);window.speechSynthesis.cancel()}},
+  /* 이어폰 없이 켰을 때, 읽어 준 말이 마이크로 되돌아온 것인지 */
+  echo(t){if(!this.on||!isKo(t))return false;const n=norm(t);return n.length>1&&this.past.some(x=>x.till>Date.now()&&(x.n.includes(n)||near(n,x.n)>.6))},
+  /* 무선 이어폰 마이크 대신 기기 마이크로 듣기 */
+  async pick(){
+    const l=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='audioinput'&&d.label&&d.deviceId!=='default'&&d.deviceId!=='communications');
+    const bt=d=>/bluetooth|블루투스|headset|헤드셋|이어폰|earpiece|buds|airpods|hands-?free|핸즈프리/i.test(d.label);
+    return l.some(bt)?l.find(d=>/speakerphone|스피커폰/i.test(d.label))||l.find(d=>!bt(d)):null},
+  async phoneMic(how){
+    const d=await this.pick(),t=mics.getAudioTracks()[0];if(!d||t.getSettings().deviceId===d.deviceId)return;
+    try{const m=await navigator.mediaDevices.getUserMedia({audio:{...how,deviceId:{exact:d.deviceId}}});t.stop();mics=m}catch{}}
+};
+$('#ear').onclick=()=>EAR.toggle();EAR.draw();
+let plug;navigator.mediaDevices?.addEventListener?.('devicechange',()=>{clearTimeout(plug);plug=setTimeout(async()=>{
+  if(!EAR.on||!on||from!=='mic'||starting)return;const d=await EAR.pick();if(!d||stream.getAudioTracks()[0]?.getSettings().deviceId===d.deviceId)return;
+  starting=true;try{stop();await start('mic')}finally{starting=false}},900)});
 
 /* ───── API 키 ───── */
 let after=false;function openKey(a=false){after=a;$('#key').value=KEY;if(!$('#dlg').open)$('#dlg').showModal()}
