@@ -138,6 +138,10 @@ header{flex-wrap:wrap}
 @media(min-width:700px) and (max-height:760px){#talk .k,#talk .mine .k,#talk .you:last-child .k{font-size:38px}}
 @media(max-height:520px){.nw,.nw:last-child,.vs,.vs:last-child{font-size:28px}}
 .film:not(.pc) #subs{font-size:calc(34px*var(--s,1))}/* 폰 영화: 대사가 오래 남게 */
+/* 네 화면 모두 뉴스 글자 크기로 */
+:root{--cap:33px}@media(min-width:700px){:root{--cap:42px}}@media(max-height:520px){:root{--cap:28px}}
+#talk .k.k,#talk .mine .k.k,#talk .you:last-child .k.k,.nw.nw,.nw.nw:last-child,.vs.vs,.vs.vs:last-child{font-size:var(--cap)}
+.film #subs#subs{font-size:calc(var(--cap)*var(--s,1))}
 </style></head><body>
 <div id="app">
 <header><h1>말벗 안경</h1><div id="tabs" role="tablist"><button role="tab" data-m="talk">대화</button><button role="tab" data-m="film">영화</button><button role="tab" data-m="song">노래</button><button role="tab" data-m="news">뉴스</button></div><button id="lang" aria-haspopup="true" aria-expanded="false"><span></span><svg width="16" height="16" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 9l7 7 7-7"/></svg></button><button id="keyBtn">API 키</button><div id="st" role="status">멈춤</div></header>
