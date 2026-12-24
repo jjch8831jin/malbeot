@@ -444,10 +444,10 @@ const U={
   },
   grow(u){
     if(this===U)side(false);let rest=this.left(u,u.text),n;
-    while((n=this.cutAt(rest))){this.seal(u,rest.slice(0,n));rest=rest.slice(n)}
+    while((n=this.cutAt(rest))){this.seal(u,rest.slice(0,n),true);rest=rest.slice(n)}
     if(!rest.length)return;
-    if(!u.t){u.t={me:false,ko:'',en:'',id:u.id};this.list.push(u.t)}
-    u.t.en=glue(rest);this.draw();this.follow(u);
+    if(!u.t&&!(u.t=this.join(rest))){u.t={me:false,ko:'',en:'',id:u.id};this.list.push(u.t)}
+    u.t.en=(u.t.head||'')+glue(rest);this.draw();this.follow(u);
   },
   /* 이미 번역에 넘긴 낱말을 뺀 나머지 (받아쓴 글이 조금 바뀌어도 자리를 찾음) */
   left(u,text){
@@ -460,19 +460,20 @@ const U={
     const z=HAS.test(w[0]||'')?2:1;
     for(let i=3;i<=w.length-2;i++){if(/[.?!。？！]["”’]?$/.test(w[i-1])&&!/^(mr|mrs|ms|dr|st|u\.?s|u\.?k)\.$/i.test(w[i-1]))return i;if(i>=this.comma*z&&/[,;:、]$/.test(w[i-1]))return i}
     return w.length>=this.long*z?this.cut*z:0},
+  join(){return null},open(){return false},
   /* 끊은 도막은 바로 번역 (대답은 만들지 않음) */
-  async seal(u,words){
-    const t=u.t||{me:false,ko:'',id:u.id};if(!u.t)this.list.push(t);u.t=null;
+  async seal(u,words,cut){
+    let t=u.t||this.join(words);if(!t){t={me:false,ko:'',id:u.id};this.list.push(t)}u.t=null;const v=t.v=(t.v||0)+1;
     u.c=(tok(u.text).length-this.left(u,u.text).length)+words.length;u.tail=words.slice(-2).map(norm);
-    t.ac?.abort();t.sealed=true;t.en=glue(words);this.draw();this.calls.push(Date.now());const g=gen,put=x=>{if(g===gen&&x.trim()){t.ko=x.trim();this.draw()}};
+    t.ac?.abort();t.sealed=true;t.en=(t.head||'')+glue(words);t.head='';t.open=!cut&&this.open(t.en);t.end=Date.now();this.draw();this.calls.push(Date.now());const g=gen,put=x=>{if(g===gen&&t.v===v&&x.trim()){t.ko=x.trim();this.draw()}};
     try{const had=t.ko;put(await this.gist(t.en,this.list.slice(0,this.list.indexOf(t)).slice(-4),x=>had||put(x)))}
-    catch(e){if(g!==gen)return;if(e.key)return bad();if(!t.ko){const i=this.list.indexOf(t);if(i>=0)this.list.splice(i,1);this.draw()}if(e.message)msg(e.message)}
+    catch(e){if(g!==gen||t.v!==v)return;if(e.key)return bad();if(!t.ko){const i=this.list.indexOf(t);if(i>=0)this.list.splice(i,1);this.draw()}if(e.message)msg(e.message)}
   },
   /* 말하는 도중의 뜻 */
   async follow(u){
     const t=u.t;if(!t)return;const words=tok(t.en).length;
     if(t.busy||t.sealed||u.done||words<3||words<(t.words||0)+(u.c?5:2)||Date.now()-(u.at||0)<(u.c?2500:900)||!this.room(12))return;
-    t.busy=true;u.at=Date.now();t.words=words;this.calls.push(u.at);t.ac=new AbortController();const g=gen,put=x=>{if(g===gen&&!t.sealed&&!u.done&&x.trim()){t.ko=x.trim();this.draw()}};let first=!t.ko;
+    t.busy=true;u.at=Date.now();t.words=words;this.calls.push(u.at);t.ac=new AbortController();const g=gen,v=t.v,put=x=>{if(g===gen&&t.v===v&&!t.sealed&&!u.done&&x.trim()){t.ko=x.trim();this.draw()}};let first=!t.ko;
     try{put(await this.gist(t.en,this.list.filter(x=>x!==t).slice(-4),x=>first&&put(x),t.ac.signal))}catch(e){if(e.key)bad()}
     finally{t.busy=false;if(!u.done&&this.u===u&&u.t===t)this.follow(u)}
   },
@@ -517,13 +518,28 @@ const V=Object.assign(Object.create(U),{
     return ask([{text:'PREVIOUS LINES:\n'+(h.map(t=>t.en+' => '+t.ko).join('\n')||'(start)')+'\n\nTRANSLATE THIS PIECE:\n'+text}],STYLE[mode]||STYLE.film,null,onText,signal)},
   partial(text){this.heard=performance.now();clearTimeout(this.still);if(!text.trim()||(!this.u&&this.stale(text)))return;const u=this.u||={id:++seq,at:0};u.text=text.trim();this.grow(u);
     /* 영화: 받아쓴 글이 더 늘지 않으면 소리가 이어져도 그 대사를 바로 번역 */
-    if(mode==='film')this.still=setTimeout(()=>{if(this.u!==u||u.done||mode!=='film'||!on)return;const w=this.left(u,u.text);if(w.length&&norm(glue(w)))this.seal(u,w)},/[.?!。？！]["”’」]?$/.test(u.text)?350:900)},
+    if(mode==='film')this.still=setTimeout(()=>{if(this.u!==u||u.done||mode!=='film'||!on)return;const w=this.left(u,u.text);if(w.length&&norm(glue(w)))this.seal(u,w)},/[.?!。？！]["”’」]?$/.test(u.text)?350:this.open(u.text)?1400:900)},
   final(text){
     text=text.trim();clearTimeout(this.tm);clearTimeout(this.still);if(!text||(!this.u&&this.stale(text)))return;
     const u=this.u||{id:++seq};this.u=null;this.last=norm(text);this.lastAt=Date.now();u.text=text;const w=this.left(u,text);
-    if(w.length&&norm(glue(w))){let n,a=w;while((n=this.cutAt(a))&&a.length-n>4){this.seal(u,a.slice(0,n));a=a.slice(n)}if(a.length)this.seal(u,a)}
+    if(w.length&&norm(glue(w))){let n,a=w;while((n=this.cutAt(a))&&a.length-n>4){this.seal(u,a.slice(0,n),true);a=a.slice(n)}if(a.length)this.seal(u,a)}
+    else if(u.t?.head)this.seal(u,[]);
     else if(u.t){const i=this.list.indexOf(u.t);if(i>=0)this.list.splice(i,1);this.draw()}
-    u.done=true}
+    u.done=true},
+  /* 영화: 띄어쓰기 없는 말(일본말·중국말·태국말)은 문장째로. 아주 길 때만 낱말 사이에서 끊음 */
+  cutAt(w){
+    if(mode!=='film'||!w.some(x=>HAS.test(x)||SEA.test(x)))return U.cutAt.call(this,w);
+    for(let i=3;i<=w.length-2;i++)if(/[.?!。？！]["”’」]?$/.test(w[i-1]))return i;
+    if(w.length<60)return 0;
+    const at=new Set([...new Intl.Segmenter('ja',{granularity:'word'}).segment(w.join(''))].map(x=>x.index));let word=0,part=0,stop=0,txt='';
+    for(let i=1;i<=52;i++){txt+=w[i-1];if(i<24||!at.has(txt.length))continue;word=i;
+      if(/(、|は|が|を|に|て|ら|ど|し|ので|から)$/.test(txt))part=i;
+      if(/(です|ます|ました|でした|ません|でしょう|ください|だよ|だね|よね|のよ|わよ)$/.test(txt)&&!/^[がけかしよねのと]/.test(w[i]))stop=i}
+    return stop||part||word||52},
+  /* 조사로 끝나 말이 덜 끝난 일본말. 곧이어 나오는 말과 한 줄로 합쳐 다시 번역 */
+  open(x){return mode==='film'&&/[\u3040-\u30ff]/.test(x)&&(/(は|が|を|に|へ|と|も|や|ば|ら|っ|お|ご|、)$/.test(x)||x.length>=10&&/[てで]$/.test(x))},
+  join(rest){const p=this.list.at(-1);if(mode!=='film'||!p?.open||Date.now()-p.end>2000||p.en.length+rest.length>58||!HAS.test(rest.join('')))return null;
+    p.head=p.en;p.open=p.sealed=false;p.v++;return p}
 });
 for(const[k,a,b]of[['long',15,18],['cut',12,14],['comma',7,9]])Object.defineProperty(V,k,{get:()=>mode==='news'?b:a});
 Object.defineProperty(V,'list',{get:()=>caps[mode]||caps.film});
