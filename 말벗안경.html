@@ -148,15 +148,15 @@ header{flex-wrap:wrap}
 /* 한국말로 듣기 */
 #ear.on{color:#fff;background:var(--mine);border-color:var(--mine)}
 #ear{border-radius:16px;padding:6px 10px}
-.film #ear,.songv #ear,.view.pc #ear,[data-s=ear]{display:none!important}.newsv.pc [data-s=ear]{display:flex!important}
+.songv #ear,.view.pc #ear,[data-s=ear]{display:none!important}:is(.newsv,.film).pc [data-s=ear]{display:flex!important}.film #ear{color:#fff}.film #srcs [data-s=ear].on{background:var(--mine);border-color:var(--mine)}
 #srcs [data-s=ear].on{background:var(--mine);border-color:var(--mine)}
 @media(max-width:699px){body:not(.view) #ctl{grid-template-columns:repeat(4,auto);justify-content:space-between;padding-left:8px;padding-right:8px}
 body:not(.view) .b{font-size:15px;padding:6px 4px}body:not(.view) #ear{padding:6px 7px}body:not(.view) #mic{order:0}body:not(.view) #ear{order:-1}body:not(.view) #sideBtn{order:-2}
 }
-.newsv:not(.pc) #ctl{grid-template-columns:1fr auto 1fr}.newsv #mic{grid-column:2}.newsv #ear{grid-column:3}
+:is(.newsv,.film):not(.pc) #ctl{grid-template-columns:1fr auto 1fr}:is(.newsv,.film) #mic{grid-column:2}:is(.newsv,.film) #ear{grid-column:3}
 @media(max-width:379px){body:not(.view) .b{font-size:13px;gap:4px;padding:6px 2px}body:not(.view) #ear{padding:6px 5px}body:not(.view) #mic .ring{width:72px;height:72px}}
 @media(min-width:700px){body:not(.view) #ctl{gap:8px}#ear{flex-direction:row;gap:10px}body:not(.view) #say{flex-direction:row;gap:10px}}
-@media(max-height:520px){.newsv:not(.pc) #ctl{grid-template-columns:auto;gap:12px;justify-items:center}.newsv #mic,.newsv #ear{grid-column:1}#ear{font-size:15px;flex-direction:column;gap:4px}body:not(.view) #ctl{gap:2px}body:not(.view) #ear{flex-direction:row}body:not(.view) .b{font-size:16px;padding:3px 8px}body:not(.view) #mic .ring{width:56px;height:56px}body:not(.view) .b svg{width:26px;height:26px}}
+@media(max-height:520px){:is(.newsv,.film):not(.pc) #ctl{grid-template-columns:auto;gap:12px;justify-items:center}:is(.newsv,.film) :is(#mic,#ear){grid-column:1}#ear{font-size:15px;flex-direction:column;gap:4px}body:not(.view) #ctl{gap:2px}body:not(.view) #ear{flex-direction:row}body:not(.view) .b{font-size:16px;padding:3px 8px}body:not(.view) #mic .ring{width:56px;height:56px}body:not(.view) .b svg{width:26px;height:26px}}
 </style></head><body>
 <div id="app">
 <header><h1>말벗 안경</h1><div id="tabs" role="tablist"><button role="tab" data-m="talk">대화</button><button role="tab" data-m="film">영화</button><button role="tab" data-m="song">노래</button><button role="tab" data-m="news">뉴스</button></div><button id="lang" aria-haspopup="true" aria-expanded="false"><span></span><svg width="16" height="16" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 9l7 7 7-7"/></svg></button><button id="keyBtn">API 키</button><div id="st" role="status">멈춤</div></header>
@@ -614,7 +614,7 @@ async function start(want='mic'){
   if(want==='pc'){
     const a=pcs?.getAudioTracks()[0];
     if(a?.readyState==='live')a.enabled=true;
-    else{try{pcs=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:1},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,suppressLocalAudioPlayback:false},systemAudio:'include',selfBrowserSurface:'exclude'})}
+    else{try{pcs=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:1},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,suppressLocalAudioPlayback:false,restrictOwnAudio:true},systemAudio:'include',selfBrowserSurface:'exclude'})}
       catch(e){if(e.name!=='NotAllowedError')msg('컴퓨터 소리를 받지 못했습니다. 다시 눌러 주세요.');return}
       if(!pcs.getAudioTracks().length){pcs.getTracks().forEach(t=>t.stop());pcs=null;msg('소리가 빠졌습니다. 다시 누르고, 고르는 창에서 소리도 함께 공유하는 단추를 켜 주세요.',10000);return}
       pcs.getVideoTracks().forEach(t=>t.enabled=false);pcs.getTracks().forEach(t=>t.addEventListener('ended',()=>{pcs?.getTracks().forEach(x=>x.stop());pcs=null;if(on&&from==='pc'){stop();msg('컴퓨터 소리 듣기가 끝났습니다.')}}))}
@@ -701,10 +701,11 @@ const EAR={
   /* 덜 끝난 말은 뒷말과 합쳐질 수 있으니 잠깐 기다렸다가 읽음 */
   after(t,v){const go=()=>{if(t.v===v)this.say(t.ko,t.en)};if(t.open)setTimeout(go,2100);else go()},
   say(ko,src=''){
-    if(!this.on||!on||!ko||(mode!=='talk'&&mode!=='news')||isKo(src))return;
-    this.add(ko);const max=mode==='news'?3:2;while(this.q.length>max)this.q.shift().c?.ac.abort();this.next()},
-  add(t){this.q.push({t,c:VOICE.ok()?VOICE.make(t):null});this.next()},
+    if(!this.on||!on||!ko||mode==='song'||isKo(src))return;
+    this.add(ko);const max=mode==='news'?3:2;/* 영화는 화면과 어긋나지 않게 늦은 대사를 건너뜀 */while(this.q.length>max)this.q.shift().c?.ac.abort();this.next()},
+  add(t){this.q.push({t,at:Date.now(),c:VOICE.ok()?VOICE.make(t):null});this.next()},
   next(){
+    if(mode==='film'&&!this.now)while(this.q.length>1&&Date.now()-this.q[0].at>5000)this.q.shift().c?.ac.abort();
     const sy=window.speechSynthesis;if(!this.on||this.now||speaking||!this.q.length)return;
     const {t,c}=this.q.shift(),w=this.now={},n=norm(t),back=Math.min(3,this.q.length);
     const p={n,till:Infinity};this.past=this.past.filter(x=>x.till>Date.now()).concat(p);
