@@ -322,12 +322,12 @@ const empty=()=>`<p class="empty"><b>${EMPTY[mode][0]} 아래 ${document.body.cl
 /* 읽을 틈을 두고 한 줄씩. 많이 밀리면 조금씩 빨라져서 방송을 따라잡음 */
 let nextAt=0,pace;
 function shown(l){
-  const now=Date.now();clearTimeout(pace);
+  const now=Date.now(),film=mode==='film';clearTimeout(pace);/* 영화는 지난 대사가 남아 있으므로 붙잡지 않고 바로 */
   for(;;){
     const w=l.filter(t=>!t.up),t=w[0];if(!t)break;
-    if(!t.ko){t.born||=now;if(w.length>1&&now-t.born>4000){t.up=true;continue}if(w.length>1)pace=setTimeout(drawCaps,300);break}
+    if(!t.ko){t.born||=now;if(w.length>1&&now-t.born>(film?1200:4000)){t.up=true;continue}if(w.length>1)pace=setTimeout(drawCaps,300);break}
     if(now<nextAt){pace=setTimeout(drawCaps,nextAt-now+5);break}
-    t.up=true;const b=w.filter(x=>x.ko).length-1;nextAt=now+Math.max(1300,Math.min(4500,500+t.ko.length*75)*(b>4?.45:b>2?.6:b>1?.8:1));
+    t.up=true;const b=w.filter(x=>x.ko).length-1;nextAt=now+(film?250:Math.max(1300,Math.min(4500,500+t.ko.length*75)*(b>4?.45:b>2?.6:b>1?.8:1)));
   }
   return l.filter(t=>t.up&&t.ko);
 }
