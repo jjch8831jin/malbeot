@@ -653,6 +653,39 @@ $('#say').onclick=()=>{
 window.speechSynthesis?.getVoices();
 
 /* ───── 한국말로 듣기 (이어폰) ───── */
+/* 제미나이 목소리: 만들어지는 대로 받아 바로 들려줌. 안 되면 그 문장은 기기 목소리로 */
+const VOICE={model:'gemini-3.8-flash-lite-tts',name:'Vindemiatrix',rest:0,slow:0,ctx:null,
+  wake(){try{this.ctx||=new (window.AudioContext||webkitAudioContext)();this.ctx.resume()}catch{}},
+  ok(){return !!KEY&&!!this.ctx&&Date.now()>this.rest},
+  make(text){
+    const c={buf:[],done:false,err:false,ac:new AbortController(),go(){}},t0=Date.now();
+    const fail=ms=>{if(c.done||c.err)return;c.err=true;this.rest=Math.max(this.rest,Date.now()+ms);c.ac.abort();c.go()};
+    const tm=setTimeout(()=>fail(++this.slow>1?60000:0),3000);
+    (async()=>{
+      try{
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${this.model}:streamGenerateContent?alt=sse`,{method:'POST',signal:c.ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':KEY},
+          body:JSON.stringify({contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:this.name}}}}})});
+        if(!r.ok){const e=await r.text();fail(r.status===429?(/PerDay/i.test(e)?36e5:60000):r.status>=500?30000:36e5);return}
+        const rd=r.body.getReader(),dec=new TextDecoder();let raw='',rest=new Uint8Array(0),first=true;
+        const line=l=>{if(!l.startsWith('data:'))return;for(const p of JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts||[]){const d=p.inlineData;if(!d?.data)continue;
+          let a=Uint8Array.from(atob(d.data),x=>x.charCodeAt(0));if(first){first=false;clearTimeout(tm);this.slow=0;c.rate=+(/rate=(\d+)/.exec(d.mimeType)||[])[1]||24000;if(a[0]===82&&a[1]===73&&a[2]===70&&a[3]===70)a=a.slice(44)}
+          const b=new Uint8Array(rest.length+a.length);b.set(rest);b.set(a,rest.length);const n=b.length>>1,f=new Float32Array(n),v=new DataView(b.buffer);for(let i=0;i<n;i++)f[i]=v.getInt16(i*2,true)/32768;rest=b.slice(n*2);if(n){c.buf.push(f);c.go()}}};
+        for(;;){const{done,value}=await rd.read();raw+=done?dec.decode()+'\n':dec.decode(value,{stream:true});let k;while((k=raw.indexOf('\n'))>=0){line(raw.slice(0,k).trim());raw=raw.slice(k+1)}if(done)break}
+        if(first)return fail(0);c.done=true;c.go();
+      }catch{if(!c.ac.signal.aborted)fail(5000)}finally{clearTimeout(tm)}
+    })();return c},
+  /* 받은 소리를 이어 붙여 재생. bad=한 소리도 못 냈을 때 */
+  play(c,rate,end,bad){
+    const x=this.ctx,on=new Set();let at=0,i=0,over=false,begun=false;
+    const fin=()=>{if(!over&&(c.done||c.err)&&i>=c.buf.length&&!on.size){over=true;end()}};
+    c.go=()=>{
+      if(over)return;if(c.err&&!begun){over=true;return bad()}
+      if(!begun){if(!c.done&&!c.err&&c.buf.reduce((n,b)=>n+b.length,0)<c.rate*.2)return;begun=true;x.resume();at=x.currentTime+.03}
+      while(i<c.buf.length){const f=c.buf[i++],b=x.createBuffer(1,f.length,c.rate),n=x.createBufferSource();b.copyToChannel(f,0);n.buffer=b;n.playbackRate.value=rate;n.connect(x.destination);at=Math.max(at,x.currentTime+.01);n.start(at);at+=f.length/c.rate/rate;on.add(n);n.onended=()=>{on.delete(n);fin()}}
+      fin()};
+    c.go();return()=>{over=true;c.ac.abort();for(const n of on)try{n.stop()}catch{}}}
+};
+document.addEventListener('pointerdown',()=>{if(EAR.on)VOICE.wake()});
 const EAR={
   on:store.get('malbeot-ear')==='1',q:[],now:null,past:[],
   draw(){for(const b of [$('#ear'),$('[data-s=ear]')]){b.classList.toggle('on',this.on);b.setAttribute('aria-pressed',this.on)}},
@@ -660,8 +693,8 @@ const EAR={
     if(!this.on){
       const v=window.speechSynthesis?.getVoices()||[];
       if(!window.speechSynthesis||(v.length&&!this.voice()&&!/Android/i.test(navigator.userAgent))){msg('이 기기에 한국말 목소리가 없습니다. 기기의 음성 설정에서 받아 주세요.');return}}
-    this.on=!this.on;store.set('malbeot-ear',this.on?'1':'');this.clear();this.draw();
-    if(this.on){msg('이어폰을 끼고 쓰세요.',3000);this.q.push('이어폰을 끼고 쓰세요.');this.next()}
+    VOICE.wake();this.on=!this.on;store.set('malbeot-ear',this.on?'1':'');this.clear();this.draw();
+    if(this.on){msg('이어폰을 끼고 쓰세요.',3000);this.add('이어폰을 끼고 쓰세요.')}
     if(on&&from==='mic'&&!starting){starting=true;try{{const k=this.q,w=this.now;this.q=[];this.now=null;stop();this.q=k;this.now=w}await start('mic')}finally{starting=false}}
   },
   voice(){return window.speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))||null},
@@ -669,14 +702,19 @@ const EAR={
   after(t,v){const go=()=>{if(t.v===v)this.say(t.ko,t.en)};if(t.open)setTimeout(go,2100);else go()},
   say(ko,src=''){
     if(!this.on||!on||!ko||(mode!=='talk'&&mode!=='news')||isKo(src))return;
-    this.q.push(ko);const max=mode==='news'?3:2;while(this.q.length>max)this.q.shift();this.next()},
+    this.add(ko);const max=mode==='news'?3:2;while(this.q.length>max)this.q.shift().c?.ac.abort();this.next()},
+  add(t){this.q.push({t,c:VOICE.ok()?VOICE.make(t):null});this.next()},
   next(){
     const sy=window.speechSynthesis;if(!this.on||this.now||speaking||!this.q.length)return;
-    const t=this.q.shift(),u=new SpeechSynthesisUtterance(t),n=norm(t);u.lang='ko-KR';u.voice=this.voice();u.rate=[1.05,1.2,1.35,1.45][Math.min(3,this.q.length)];
+    const {t,c}=this.q.shift(),w=this.now={},n=norm(t),back=Math.min(3,this.q.length);
     const p={n,till:Infinity};this.past=this.past.filter(x=>x.till>Date.now()).concat(p);
-    const end=()=>{if(this.now!==u)return;this.now=null;p.till=Date.now()+6000;clearTimeout(this.tm);this.next()};
-    this.now=u;clearTimeout(this.tm);this.tm=setTimeout(()=>{sy.cancel();end()},4000+t.length*260);u.onend=u.onerror=end;sy.speak(u)},
-  clear(){this.q=[];for(const x of this.past)x.till=Math.min(x.till,Date.now()+6000);if(this.now){this.now=null;clearTimeout(this.tm);window.speechSynthesis.cancel()}},
+    const end=()=>{if(this.now!==w)return;this.now=null;p.till=Date.now()+6000;clearTimeout(this.tm);this.next()};
+    const phone=()=>{
+      if(this.now!==w)return;const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.voice=this.voice();u.rate=[1.05,1.2,1.35,1.45][back];w.u=u;
+      w.stop=()=>sy.cancel();clearTimeout(this.tm);this.tm=setTimeout(()=>{sy.cancel();end()},4000+t.length*260);u.onend=u.onerror=end;sy.speak(u)};
+    if(!c)return phone();
+    this.tm=setTimeout(()=>{w.stop?.();end()},8000+t.length*300);w.stop=VOICE.play(c,[1,1.05,1.1,1.15][back],end,phone)},
+  clear(){for(const x of this.q)x.c?.ac.abort();this.q=[];for(const x of this.past)x.till=Math.min(x.till,Date.now()+6000);if(this.now){const w=this.now;this.now=null;clearTimeout(this.tm);w.stop?.()}},
   /* 이어폰 없이 켰을 때, 읽어 준 말이 마이크로 되돌아온 것인지 */
   echo(t){if(!this.on||!isKo(t))return false;const n=norm(t);return n.length>1&&this.past.some(x=>x.till>Date.now()&&(x.n.includes(n)||near(n,x.n)>.6))},
   /* 무선 이어폰 마이크 대신 기기 마이크로 듣기 */
