@@ -654,18 +654,21 @@ window.speechSynthesis?.getVoices();
 
 /* ───── 한국말로 듣기 (이어폰) ───── */
 /* 제미나이 목소리: 만들어지는 대로 받아 바로 들려줌. 안 되면 그 문장은 기기 목소리로 */
-const VOICE={model:'gemini-3.8-flash-lite-tts',name:'Kore',rest:0,slow:0,ctx:null,
+const VOICE={models:['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts'],name:'Kore',used:{},off:{},rest:0,slow:0,ctx:null,
   wake(){try{this.ctx||=new (window.AudioContext||webkitAudioContext)();this.ctx.resume()}catch{}},
-  ok(){return !!KEY&&!!this.ctx&&Date.now()>this.rest},
+  on(){return !!KEY&&!!this.ctx&&Date.now()>this.rest&&this.models.some(m=>!(this.off[m]>Date.now()+9e4))},
+  /* 1분에 열 번이 한도라 두 제미나이를 번갈아 씀. 자리가 없으면 빈 값 */
+  free(){const n=Date.now();return this.models.find(m=>!(this.off[m]>n)&&(this.used[m]=(this.used[m]||[]).filter(t=>n-t<61000)).length<9)},
   make(text){
-    const c={buf:[],done:false,err:false,ac:new AbortController(),go(){}},t0=Date.now();
-    const fail=ms=>{if(c.done||c.err)return;c.err=true;this.rest=Math.max(this.rest,Date.now()+ms);c.ac.abort();c.go()};
+    const model=this.free();if(!model)return null;this.used[model].push(Date.now());
+    const c={text,buf:[],done:false,err:false,ac:new AbortController(),go(){}},t0=Date.now();
+    const fail=(ms,only)=>{if(c.done||c.err)return;c.err=true;if(only)this.off[model]=Date.now()+ms;else this.rest=Math.max(this.rest,Date.now()+ms);c.ac.abort();c.go()};
     const tm=setTimeout(()=>fail(++this.slow>1?60000:0),3000);
     (async()=>{
       try{
-        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${this.model}:streamGenerateContent?alt=sse`,{method:'POST',signal:c.ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':KEY},
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,{method:'POST',signal:c.ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':KEY},
           body:JSON.stringify({contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:this.name}}}}})});
-        if(!r.ok){const e=await r.text();fail(r.status===429?(/PerDay/i.test(e)?36e5:60000):r.status>=500?30000:36e5);return}
+        if(!r.ok){const e=await r.text();fail(r.status===429?(/PerDay/i.test(e)?36e5:15000):r.status>=500?20000:36e5,true);return}
         const rd=r.body.getReader(),dec=new TextDecoder();let raw='',rest=new Uint8Array(0),first=true;
         const line=l=>{if(!l.startsWith('data:'))return;for(const p of JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts||[]){const d=p.inlineData;if(!d?.data)continue;
           let a=Uint8Array.from(atob(d.data),x=>x.charCodeAt(0));if(first){first=false;clearTimeout(tm);this.slow=0;c.rate=+(/rate=(\d+)/.exec(d.mimeType)||[])[1]||24000;if(a[0]===82&&a[1]===73&&a[2]===70&&a[3]===70)a=a.slice(44)}
@@ -714,18 +717,28 @@ const EAR={
   say(ko,src=''){
     if(!this.on||!on||!ko||isKo(src))return;ko=ko.replace(/([.?!,])?\s*\n\s*/g,(m,p)=>(p||',')+' ');
     this.add(ko);const max=mode==='news'?6:mode==='song'?1:2;/* 영화는 화면과 어긋나지 않게 늦은 대사를 건너뜀 */while(this.q.length>max)this.q.shift().c?.ac.abort();this.next()},
-  add(t){this.q.push({t,at:Date.now(),c:VOICE.ok()?VOICE.make(t):null});this.next()},
+  add(t){this.q.push({t,at:Date.now(),c:null,n:1});this.fill();this.next()},
+  /* 앞에서부터 목소리를 미리 부름. 자리가 모자라면 아직 안 부른 문장을 한데 묶어 한 번에 */
+  fill(){
+    if(!VOICE.on())return;const i=this.q.findIndex(x=>!x.c);if(i<0||i>(mode==='news'?0:2))return;
+    if(!VOICE.free()){clearTimeout(this.ft);this.ft=setTimeout(()=>{this.fill();this.next()},400);return}
+    const x=this.q[i];if(mode==='news')while(this.q[i+1]&&!this.q[i+1].c&&(x.t+this.q[i+1].t).length<130){const y=this.q.splice(i+1,1)[0];x.t+=' '+y.t;x.n+=y.n}
+    x.c=VOICE.make(x.t);this.fill()},
   next(){
     if(mode==='film'&&!this.now)while(this.q.length>1&&Date.now()-this.q[0].at>5000)this.q.shift().c?.ac.abort();
     const sy=window.speechSynthesis;if(!this.on||this.now||speaking||!this.q.length)return;
-    const {t,c}=this.q.shift(),w=this.now={},n=norm(t),news=mode==='news',back=Math.min(news?4:3,this.q.length);
+    const z=this.q[0];
+    /* 자리가 없으면 잠깐 기다림. 너무 오래면 기기 목소리로 */
+    if(!z.c&&VOICE.on()){this.fill();if(!z.c&&Date.now()-z.at<(mode==='news'?12000:4000)){clearTimeout(this.wt);this.wt=setTimeout(()=>this.next(),300);return}}
+    const {t,c}=this.q.shift(),w=this.now={},n=norm(t),news=mode==='news',back=Math.min(news?4:3,this.q.reduce((k,x)=>k+x.n,0));
     const p={n,till:Infinity};this.past=this.past.filter(x=>x.till>Date.now()).concat(p);
     const end=()=>{if(this.now!==w)return;this.now=null;p.till=Date.now()+6000;clearTimeout(this.tm);this.next()};
     const phone=()=>{
-      if(this.now!==w)return;const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.voice=this.voice();u.rate=[1.05,1.2,1.35,1.45,1.5][back];w.u=u;
+      if(this.now!==w)return;if(!w.again&&VOICE.on()&&VOICE.free()){w.again=true;const k=VOICE.make(t);if(k){w.stop=VOICE.play(k,1,end,phone);return}}/* 한 번 막히면 다른 제미나이로 다시 */
+      const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.voice=this.voice();u.rate=[1.05,1.2,1.35,1.45,1.5][back];w.u=u;
       w.stop=()=>sy.cancel();clearTimeout(this.tm);this.tm=setTimeout(()=>{sy.cancel();end()},4000+t.length*260);u.onend=u.onerror=end;sy.speak(u)};
     if(!c)return phone();
-    this.tm=setTimeout(()=>{w.stop?.();end()},8000+t.length*300);w.stop=VOICE.play(c,(news?[1,1.15,1.25,1.35,1.4]:[1,1.05,1.1,1.15])[back],end,phone)},
+    this.tm=setTimeout(()=>{w.stop?.();end()},8000+t.length*300);this.fill();w.stop=VOICE.play(c,(news?[1,1.15,1.25,1.35,1.4]:[1,1.05,1.1,1.15])[back],end,phone)},
   clear(){for(const x of this.q)x.c?.ac.abort();this.q=[];for(const x of this.past)x.till=Math.min(x.till,Date.now()+6000);if(this.now){const w=this.now;this.now=null;clearTimeout(this.tm);w.stop?.()}},
   /* 이어폰 없이 켰을 때, 읽어 준 말이 마이크로 되돌아온 것인지 */
   echo(t){if(!this.on||!isKo(t))return false;const n=norm(t);return n.length>1&&this.past.some(x=>x.till>Date.now()&&(x.n.includes(n)||near(n,x.n)>.6))},
