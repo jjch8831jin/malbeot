@@ -378,14 +378,16 @@ addEventListener('resize',()=>{if(mode==='talk')return;drawCaps();for(const k of
 /* ───── 듣기 ───── */
 let on=false,ctx,stream,node,src,lock,speaking=false,mute=0,busy=0,queue=[],gen=0;
 function state(){const s=$('#st'),[t,c]=speaking?['들려주는 중','busy']:busy?['번역하는 중','busy']:on?['듣는 중','live']:['멈춤',''];s.textContent=t;s.className=c;if(typeof srcs==='function')srcs();const m=$('#mic');m.classList.toggle('live',on);m.setAttribute('aria-label',on?'듣기 멈춤':'듣기 시작');m.querySelector('span').textContent=on?'누르면 멈춤':'누르면 들음';if(!on)m.style.setProperty('--v',0)}
-let buf=[],pre=[],voiced=0,quiet=0,talking=false,floor=.004,hot=0,live=null,hinted=false;
+let loudest=0,buf=[],pre=[],voiced=0,quiet=0,talking=false,floor=.004,hot=0,live=null,hinted=false;
 function resetVad(){if(talking&&live)live.end();buf=[];pre=[];voiced=quiet=hot=0;talking=hinted=false}
 function hear(f,rate){
   if(mode==='song')return SONG.hear(f,rate);
   const ms=f.length/rate*1000;
   if(speaking||performance.now()<mute){resetVad();return}
   let e=0;for(let i=0;i<f.length;i++)e+=f[i]*f[i];e=Math.sqrt(e/f.length);
-  const need=Math.max(mode==='talk'?.010:.005,floor*(mode==='talk'?2.8:2)),loud=e>(talking?need*.7:need);
+  const need=Math.max(mode==='talk'?.010:.005,floor*(mode==='talk'?2.8:mode==='film'?1.5:2));
+  /* 영화: 배경음악이 깔려도 말소리가 뚝 떨어지면 말이 끝난 것으로 봄 */
+  loudest=Math.max(e,loudest*Math.pow(.5,ms/3000));const loud=e>(talking?Math.max(need*.7,mode==='film'?loudest*.3:0):need);
   if(!talking)floor+=(Math.min(e,.05)-floor)*(e<floor?.3:.02);
   $('#mic').style.setProperty('--v',Math.min(1,e*9).toFixed(2));
   if(!talking){
@@ -509,9 +511,11 @@ const V=Object.assign(Object.create(U),{
   draw(){drawCaps()},hint(){},
   gist(text,h,onText,signal){if(isKo(text)){onText(text);return Promise.resolve(text)}
     return ask([{text:'PREVIOUS LINES:\n'+(h.map(t=>t.en+' => '+t.ko).join('\n')||'(start)')+'\n\nTRANSLATE THIS PIECE:\n'+text}],STYLE[mode]||STYLE.film,null,onText,signal)},
-  partial(text){this.heard=performance.now();if(!text.trim()||(!this.u&&this.stale(text)))return;const u=this.u||={id:++seq,at:0};u.text=text.trim();this.grow(u)},
+  partial(text){this.heard=performance.now();clearTimeout(this.still);if(!text.trim()||(!this.u&&this.stale(text)))return;const u=this.u||={id:++seq,at:0};u.text=text.trim();this.grow(u);
+    /* 영화: 받아쓴 글이 더 늘지 않으면 소리가 이어져도 그 대사를 바로 번역 */
+    if(mode==='film')this.still=setTimeout(()=>{if(this.u!==u||u.done||mode!=='film'||!on)return;const w=this.left(u,u.text);if(w.length&&norm(glue(w)))this.seal(u,w)},/[.?!。？！]["”’」]?$/.test(u.text)?350:900)},
   final(text){
-    text=text.trim();clearTimeout(this.tm);if(!text||(!this.u&&this.stale(text)))return;
+    text=text.trim();clearTimeout(this.tm);clearTimeout(this.still);if(!text||(!this.u&&this.stale(text)))return;
     const u=this.u||{id:++seq};this.u=null;this.last=norm(text);this.lastAt=Date.now();u.text=text;const w=this.left(u,text);
     if(w.length&&norm(glue(w))){let n,a=w;while((n=this.cutAt(a))&&a.length-n>4){this.seal(u,a.slice(0,n));a=a.slice(n)}if(a.length)this.seal(u,a)}
     else if(u.t){const i=this.list.indexOf(u.t);if(i>=0)this.list.splice(i,1);this.draw()}
