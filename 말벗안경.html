@@ -203,9 +203,12 @@ body:not(.view) .b{font-size:15px;padding:6px 4px}body:not(.view) #ear{padding:6
 .pg{padding:10px 0;border-bottom:1px solid var(--line)}.pg p{margin:0}.pg.now p{color:#e66a00}.pg small{display:block;font-size:17px;line-height:1.5;color:var(--sub);margin-top:4px}.pg small span{color:var(--mine);font-weight:600;margin-left:8px}.pg:last-child,.mi:last-child{border-bottom:0}.sh,.sb{user-select:text}
 .camv #st.live{color:#ffc845}.sf:empty{display:none}
 @media(max-height:520px){#cam{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto}#cbar{grid-template-columns:auto;align-content:center;gap:10px;padding:6px 12px}#cbar .ring{width:62px;height:62px}#cbar .big{order:-1}.det #cam{grid-template-rows:minmax(0,1fr);grid-template-columns:1fr 1fr}.sh{padding:8px 20px 2px}.order{padding:8px 20px}.order p{font-size:24px}.act{padding:8px 20px}}
+/* 펼친 폰 머리줄 한 줄 */
+@media(min-width:700px) and (max-width:899px){header{gap:9px;padding-left:18px;padding-right:18px}h1{font-size:20px;white-space:nowrap}#tabs{margin-right:0}#tabs button{padding:8px 9px;font-size:17px}#lang{font-size:16px;padding:5px 8px;min-width:0}#lang span{max-width:4.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#logBtn,#keyBtn{font-size:15px;padding:8px 1px;white-space:nowrap}#st{font-size:15px;white-space:nowrap}}
+@media(min-width:700px) and (max-width:767px){header{gap:6px;padding-left:12px;padding-right:12px}h1{font-size:18px}#tabs button{padding:8px 6px;font-size:16px}#lang span{max-width:3.6em}#logBtn,#keyBtn,#st{font-size:14px}}
 </style></head><body>
 <div id="app">
-<header><h1>말벗 안경</h1><div id="tabs" role="tablist"><button role="tab" data-m="talk">대화</button><button role="tab" data-m="film">영화</button><button role="tab" data-m="song">노래</button><button role="tab" data-m="news">뉴스</button><button role="tab" data-m="cam">사진</button></div><button id="lang" aria-haspopup="true" aria-expanded="false"><span></span><svg width="16" height="16" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 9l7 7 7-7"/></svg></button><button id="logBtn">기록</button><button id="keyBtn">API 키</button><div id="st" role="status">멈춤</div></header>
+<header><h1>말벗 안경</h1><div id="tabs" role="tablist"><button role="tab" data-m="talk">대화</button><button role="tab" data-m="film">영화</button><button role="tab" data-m="song">노래</button><button role="tab" data-m="news">뉴스</button><button role="tab" data-m="cam">카메라</button></div><button id="lang" aria-haspopup="true" aria-expanded="false"><span></span><svg width="16" height="16" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 9l7 7 7-7"/></svg></button><button id="logBtn">기록</button><button id="keyBtn">API 키</button><div id="st" role="status">멈춤</div></header>
 <main id="talk"></main><main id="subs"></main><main id="news"></main><main id="song"></main>
 <aside id="side"><h2>자주 쓰는 말</h2></aside>
 <section id="hero"></section>
@@ -719,7 +722,7 @@ const LOG={
   async keep(r){try{await this.run('readwrite',o=>{o.put(r)});await this.trim()}catch{}},
   async trim(){const ids=await this.run('readonly',o=>o.getAllKeys()),old=ids.slice(0,-200);if(old.length)await this.run('readwrite',o=>{old.forEach(i=>o.delete(i))})},
   end(){if(!on)return;store.set('malbeot-draft','');clearInterval(this.tm);this.scan();this.ended=Date.now();this.save()},
-  name(r){return({talk:'대화',film:'영화',song:'노래',news:'뉴스',cam:'사진'})[r.mode]+(r.lang?' · '+r.lang:'')},
+  name(r){return({talk:'대화',film:'영화',song:'노래',news:'뉴스',cam:'카메라'})[r.mode]+(r.lang?' · '+r.lang:'')},
   day(t){const d=new Date(t),z=x=>new Date(x).setHours(0,0,0,0),n=Math.round((z(Date.now())-z(t))/864e5);
     return (n===0?'오늘 · ':n===1?'어제 · ':'')+(d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'년 ':'')+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]+'요일'},
   time(t){const d=new Date(t),h=d.getHours();return(h<12?'오전 ':'오후 ')+(h%12||12)+':'+String(d.getMinutes()).padStart(2,'0')},
