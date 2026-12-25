@@ -157,9 +157,25 @@ body:not(.view) .b{font-size:15px;padding:6px 4px}body:not(.view) #ear{padding:6
 @media(max-width:379px){body:not(.view) .b{font-size:13px;gap:4px;padding:6px 2px}body:not(.view) #ear{padding:6px 5px}body:not(.view) #mic .ring{width:72px;height:72px}}
 @media(min-width:700px){body:not(.view) #ctl{gap:8px}#ear{flex-direction:row;gap:10px}body:not(.view) #say{flex-direction:row;gap:10px}}
 @media(max-height:520px){:is(.newsv,.film,.songv):not(.pc) #ctl{grid-template-columns:auto;gap:12px;justify-items:center}:is(.newsv,.film,.songv) :is(#mic,#ear){grid-column:1}#ear{font-size:15px;flex-direction:column;gap:4px}body:not(.view) #ctl{gap:2px}body:not(.view) #ear{flex-direction:row}body:not(.view) .b{font-size:16px;padding:3px 8px}body:not(.view) #mic .ring{width:56px;height:56px}body:not(.view) .b svg{width:26px;height:26px}}
+#logBtn{font-size:17px;font-weight:600;color:var(--sub);padding:8px 4px}.film #logBtn{color:#a9cfe0}.songv #logBtn{color:#cdb8dc}
+#log{position:fixed;inset:0;z-index:30;background:var(--bg);color:var(--ink);display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr)}#log[hidden]{display:none}
+.lh{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--line);background:#fff}.lh h2{font-size:25px;font-weight:800;letter-spacing:-.02em;margin-right:auto}
+#logX{font-size:19px;font-weight:700;color:var(--mine);padding:8px 6px}#logBack{display:grid;place-items:center;margin-left:-8px;padding:4px}
+#logList,#logOne{min-height:0;overflow-y:auto}#logList{padding:6px 20px 24px}
+#logList h3{font-size:18px;font-weight:700;color:var(--sub);padding:18px 0 4px}
+.lr{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline;width:100%;text-align:left;padding:13px 0;border-bottom:1px solid var(--line)}
+.lr b{font-size:19px;font-weight:800;color:var(--mine)}.lr time{font-size:17px;color:var(--sub);justify-self:end}.lr p{grid-column:1/-1;font-size:21px;font-weight:600;line-height:1.4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#logOne{display:none;grid-template-rows:auto 1fr auto}.lt{padding:16px 20px 8px;font-size:19px;font-weight:700;color:var(--sub)}.lb{overflow-y:auto;padding:0 20px 16px;min-height:0}
+.lb div{padding:12px 0}.lb p{font-size:25px;font-weight:700;line-height:1.4;letter-spacing:-.015em;text-wrap:pretty}.lb small{display:block;font-size:17px;color:var(--sub);line-height:1.45;margin-top:3px}.lb .me p{color:var(--mine)}
+.la{display:flex;gap:12px;padding:12px 20px 18px;border-top:1px solid var(--line);background:#fff}.la button{flex:none;text-align:center;justify-content:center;font-size:20px;font-weight:700;padding:13px 24px;border-radius:14px;border:2px solid var(--line)}.la .main{flex:1;background:var(--ink);color:#fff;border-color:var(--ink)}
+#log.one #logOne{display:grid}#log.one #logList{display:none}#log:not(.one) #logBack{display:none}
+@media(min-width:900px){#log{grid-template-columns:400px minmax(0,1fr)}#log.one #logList,#log #logOne{display:block}#log #logOne{display:grid}#logBack{display:none!important}#logList{border-right:1px solid var(--line);padding:6px 0 24px}#logList h3{padding:18px 24px 4px}.lr{padding:13px 24px}.lr.sel{background:#dce8ee}.lt,.lb{padding-left:44px;padding-right:44px}.la{padding:14px 44px 18px}.la .main{flex:none;padding:13px 44px}.lb p{font-size:27px}.lh{padding:16px 24px}}
+@media(max-width:699px){#logBtn{font-size:16px}}@media(max-width:379px){header{gap:6px}h1{font-size:18px}#logBtn{font-size:15px;padding:8px 2px}#keyBtn{padding:8px 2px}}
+@media(max-height:520px){.view #logBtn{display:none}}
+.lempty{padding:60px 24px;text-align:center;font-size:21px;line-height:1.55;color:var(--sub)}#log .empty{visibility:hidden}#msg{z-index:60}.lb,.lt{user-select:text}
 </style></head><body>
 <div id="app">
-<header><h1>말벗 안경</h1><div id="tabs" role="tablist"><button role="tab" data-m="talk">대화</button><button role="tab" data-m="film">영화</button><button role="tab" data-m="song">노래</button><button role="tab" data-m="news">뉴스</button></div><button id="lang" aria-haspopup="true" aria-expanded="false"><span></span><svg width="16" height="16" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 9l7 7 7-7"/></svg></button><button id="keyBtn">API 키</button><div id="st" role="status">멈춤</div></header>
+<header><h1>말벗 안경</h1><div id="tabs" role="tablist"><button role="tab" data-m="talk">대화</button><button role="tab" data-m="film">영화</button><button role="tab" data-m="song">노래</button><button role="tab" data-m="news">뉴스</button></div><button id="lang" aria-haspopup="true" aria-expanded="false"><span></span><svg width="16" height="16" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 9l7 7 7-7"/></svg></button><button id="logBtn">기록</button><button id="keyBtn">API 키</button><div id="st" role="status">멈춤</div></header>
 <main id="talk"></main><main id="subs"></main><main id="news"></main><main id="song"></main>
 <aside id="side"><h2>자주 쓰는 말</h2></aside>
 <section id="hero"></section>
@@ -172,6 +188,9 @@ body:not(.view) .b{font-size:15px;padding:6px 4px}body:not(.view) #ear{padding:6
 </nav></div>
 <div id="pick" hidden></div>
 <div id="msg" role="alert" hidden></div>
+<section id="log" hidden aria-label="번역 기록"><div class="lh"><button id="logBack" aria-label="목록으로"><svg width="28" height="28" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="M15 5l-7 7 7 7"/></svg></button><h2>번역 기록</h2><button id="logX">닫기</button></div>
+<div id="logList"></div><div id="logOne"><div class="lt"></div><div class="lb"></div><div class="la"><button class="main" id="logCopy">모두 복사</button><button id="logDel">지우기</button></div></div></section>
+<dialog id="delq"><form method="dialog"><h2>이 기록을 지울까요?</h2><p>지우면 되돌릴 수 없습니다.</p><div class="go"><button value="no">닫기</button><button value="ok" class="ok">지우기</button></div></form></dialog>
 <dialog id="dlg"><form method="dialog"><h2>제미나이 API 키 넣기</h2>
 <p>번역은 제미나이가 합니다. API 키는 이 기기에 한 번만 넣으면 됩니다.</p>
 <ol><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">API 키 받는 곳</a>을 엽니다.</li><li>API 키를 복사해 아래에 붙여 넣습니다.</li></ol>
@@ -635,10 +654,70 @@ async function start(want='mic'){
   node.onaudioprocess=e=>on&&hear(new Float32Array(e.inputBuffer.getChannelData(0)),ctx.sampleRate);
   src.connect(node);node.connect(ctx.destination);
   if(want==='mic')stream.getTracks()[0].onended=()=>{if(on){stop();msg('마이크가 끊겼습니다. 마이크 단추를 다시 눌러 주세요.')}};
-  resetVad();floor=.004;on=true;busy=0;U.u=V.u=null;state();keepOn();
+  resetVad();floor=.004;on=true;busy=0;U.u=V.u=null;LOG.begin();state();keepOn();
   SONG.reset();live=mode==='song'?null:new Live({ready(){},partial:t=>on&&!speaking&&!EAR.echo(t)&&now_().partial(t),final:t=>on&&!EAR.echo(t)&&now_().final(t),fail(k){live=null;if(k)return bad();if(on)msg('실시간 연결이 되지 않아 한 문장씩 번역합니다.')}});
 }
-function stop(){on=false;gen++;EAR.clear();queue=[];SONG.reset();resetVad();live?.close();live=null;clearTimeout(U.tm);U.u?.t?.ac?.abort();U.u?.job?.ac.abort();U.u=null;clearTimeout(V.tm);V.u?.t?.ac?.abort();V.u=null;for(const l of Object.values(caps))for(let i=l.length;i--;)if(!l[i].ko)l.splice(i,1);for(let i=talk.length;i--;)if(!talk[i].me&&!talk[i].ko)talk.splice(i,1);drawTalk();cands=cands.filter(c=>c.en);drawHero();try{node.onaudioprocess=null;src.disconnect();node.disconnect();stream.getTracks().forEach(t=>t.enabled=false);ctx.close()}catch{}lock?.release?.().catch(()=>{});lock=null;state()}
+function stop(){LOG.end();on=false;gen++;EAR.clear();queue=[];SONG.reset();resetVad();live?.close();live=null;clearTimeout(U.tm);U.u?.t?.ac?.abort();U.u?.job?.ac.abort();U.u=null;clearTimeout(V.tm);V.u?.t?.ac?.abort();V.u=null;for(const l of Object.values(caps))for(let i=l.length;i--;)if(!l[i].ko)l.splice(i,1);for(let i=talk.length;i--;)if(!talk[i].me&&!talk[i].ko)talk.splice(i,1);drawTalk();cands=cands.filter(c=>c.en);drawHero();try{node.onaudioprocess=null;src.disconnect();node.disconnect();stream.getTracks().forEach(t=>t.enabled=false);ctx.close()}catch{}lock?.release?.().catch(()=>{});lock=null;state()}
+/* ───── 번역 기록: 이 기기 안에만 남김 ───── */
+const LOG={
+  rec:null,had:null,ended:0,cur:null,saved:'',
+  db(){return this._db||=new Promise((ok,no)=>{const q=indexedDB.open('malbeot',1);q.onupgradeneeded=()=>q.result.createObjectStore('log',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}).catch(e=>{this._db=null;throw e})},
+  async run(kind,f){const d=await this.db();return new Promise((ok,no)=>{const x=d.transaction('log',kind),q=f(x.objectStore('log'));x.oncomplete=()=>ok(q?.result);x.onerror=x.onabort=()=>no(x.error)})},
+  list(){return mode==='talk'?talk:caps[mode]},
+  /* 마이크를 켜서 끌 때까지가 하나. 잠깐 끊겼다 이어지면 같은 기록 */
+  begin(){
+    if(this.rec&&this.rec.mode===mode&&Date.now()-this.ended<15000)return this.tick();
+    this.rec={id:Date.now(),mode,lang:'',items:[]};this.had=new Set(this.list());this.saved='';this.tick()},
+  tick(){clearInterval(this.tm);let n=0;this.tm=setInterval(()=>{this.scan();if(++n%5===0)this.save()},500)},
+  scan(){const r=this.rec;if(!r||r.mode!==mode)return;for(const t of this.list())if(!this.had.has(t)){this.had.add(t);r.items.push(t)}},
+  lines(r){return r.items.filter(t=>t.ko&&t!==U.u?.t&&t!==V.u?.t).map(t=>t.me?{me:1,ko:plain(t.ko),en:t.en||'',read:plain(t.read)}:{ko:plain(t.ko),en:t.en||''})},
+  /* 앱이 갑자기 닫힐 때 바로 적어 두고, 다음에 열 때 기록으로 옮김 */
+  draft(){const r=this.rec;if(!on||!r)return;this.scan();const lines=this.lines(r);if(lines.length)store.set('malbeot-draft',JSON.stringify({id:r.id,mode:r.mode,lang:r.mode==='talk'?LANG.n:'',lines}))},
+  async rescue(){const t=store.get('malbeot-draft');if(!t)return;try{const d=JSON.parse(t);await this.run('readwrite',o=>o.put(d));store.set('malbeot-draft','')}catch{}},
+  async save(){
+    const r=this.rec;if(!r)return;if(r.mode==='talk')r.lang=LANG.n;
+    const lines=this.lines(r);
+    const k=JSON.stringify(lines);if(!lines.length||k===this.saved)return;const first=!this.saved;this.saved=k;
+    try{await this.run('readwrite',o=>o.put({id:r.id,mode:r.mode,lang:r.lang,lines}));
+      if(first){navigator.storage?.persist?.().catch(()=>{});const ids=await this.run('readonly',o=>o.getAllKeys());const old=ids.slice(0,-200);if(old.length)await this.run('readwrite',o=>{old.forEach(i=>o.delete(i))})}
+    }catch{this.saved=''}},
+  end(){if(!on)return;store.set('malbeot-draft','');clearInterval(this.tm);this.scan();this.ended=Date.now();this.save()},
+  name(r){return({talk:'대화',film:'영화',song:'노래',news:'뉴스'})[r.mode]+(r.mode==='talk'&&r.lang?' · '+r.lang:'')},
+  day(t){const d=new Date(t),z=x=>new Date(x).setHours(0,0,0,0),n=Math.round((z(Date.now())-z(t))/864e5);
+    return (n===0?'오늘 · ':n===1?'어제 · ':'')+(d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'년 ':'')+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]+'요일'},
+  time(t){const d=new Date(t),h=d.getHours();return(h<12?'오전 ':'오후 ')+(h%12||12)+':'+String(d.getMinutes()).padStart(2,'0')},
+  wide(){return innerWidth>=900},
+  async open(){
+    await rescued;if(on){this.scan();await this.save()}let all=[];
+    try{all=(await this.run('readonly',o=>o.getAll())).reverse()}catch{msg('이 브라우저에서는 기록을 남길 수 없습니다.');return}
+    this.all=all;let day='',h='';
+    for(const r of all){const d=this.day(r.id);if(d!==day){day=d;h+=`<h3>${d}</h3>`}h+=`<button class="lr" data-id="${r.id}"><b>${esc(this.name(r))}</b><time>${this.time(r.id)}</time><p>${esc(r.lines[0].ko)}</p></button>`}
+    $('#logList').innerHTML=h||'<p class="lempty">아직 기록이 없습니다.<br>마이크를 켜고 들으면 여기에 남습니다.</p>';
+    $('#log').hidden=false;$('#log').classList.remove('one');this.show(this.wide()?all[0]:null)},
+  show(r){
+    this.cur=r||null;$('#logOne').classList.toggle('empty',!r);document.querySelectorAll('.lr').forEach(b=>b.classList.toggle('sel',!!r&&+b.dataset.id===r.id));if(!r)return;
+    $('.lt').textContent=this.name(r)+' · '+this.day(r.id).replace(/^(오늘|어제) · /,'')+' '+this.time(r.id);
+    $('.lb').innerHTML=r.lines.map(t=>`<div${t.me?' class="me"':''}><p>${esc(t.ko).replace(/\n/g,'<br>')}</p><small>${esc(t.en)}${t.read?' ('+esc(t.read)+')':''}</small></div>`).join('');$('.lb').scrollTop=0},
+  text(r){return $('.lt').textContent+'\n\n'+r.lines.map(t=>(r.mode==='talk'?(t.me?'나: ':'상대: '):'')+t.ko+(t.en?'\n'+t.en:'')).join('\n\n')},
+  close(){$('#log').hidden=true}
+};
+const logPush=n=>history.pushState({log:n},'');
+$('#logBtn').onclick=async()=>{await LOG.open();if(!$('#log').hidden)logPush(1)};
+$('#logX').onclick=()=>{const n=history.state?.log||0;LOG.close();if(n)history.go(-n)};
+$('#logBack').onclick=()=>history.back();
+$('#logList').onclick=e=>{const b=e.target.closest('.lr');if(!b)return;LOG.show(LOG.all.find(r=>r.id===+b.dataset.id));if(!LOG.wide()){$('#log').classList.add('one');logPush(2)}};
+addEventListener('popstate',e=>{const n=e.state?.log||0;if(!n)LOG.close();else $('#log').classList.toggle('one',n===2&&!!LOG.cur)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#log').hidden&&!$('#delq').open)history.back()});
+$('#logCopy').onclick=async()=>{const t=LOG.text(LOG.cur);
+  try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;$('#log').append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok){msg('복사하지 못했습니다. 글을 길게 눌러 복사해 주세요.');return}}
+  msg('복사했습니다. 원하는 곳에 붙여 넣으세요.',3000)};
+$('#logDel').onclick=()=>{$('#delq').returnValue='';$('#delq').showModal()};
+$('#delq').onclose=async()=>{if($('#delq').returnValue!=='ok'||!LOG.cur)return;const id=LOG.cur.id;
+  try{await LOG.run('readwrite',o=>{o.delete(id)})}catch{msg('지우지 못했습니다. 다시 눌러 주세요.');return}
+  if(LOG.rec?.id===id){LOG.rec=null;if(on)LOG.begin()}
+  const back=!LOG.wide()&&history.state?.log===2;await LOG.open();if(back)history.back();msg('지웠습니다.',2500)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&on){LOG.draft();LOG.save()}});
+addEventListener('pagehide',()=>LOG.draft());const rescued=LOG.rescue();
 let starting=false;$('#mic').onclick=async()=>{if(on)return stop();if(starting)return;starting=true;try{await start('mic')}finally{starting=false}};
 
 /* ───── 소리로 들려주기 ───── */
