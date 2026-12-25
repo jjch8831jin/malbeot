@@ -961,7 +961,7 @@ const HANJA={
       let hit=null;const one=this.same(items[i].src);
       if(one.length>2)for(const k of K){let p=k[0].indexOf(one);if(p<0)continue;let e=p+one.length,j=i+1;while(j<items.length){const n=this.same(items[j].src);if(!n||!k[0].startsWith(n,e))break;e+=n.length;j++}if(e-p>=8&&(!hit||e-p>hit.n))hit={n:e-p,p,j,k,all:e-p===k[0].length}}
       if(!hit){const t=items[i++];o.push(t.role==='spell'?{...t,ko:'',words:'',note:''}:t);continue}
-      const g=items.slice(i,hit.j),src=g.map(t=>t.src).join(' ');o.push({role:'spell',src,read:this.fix(src,hit.k[3].slice(hit.p,hit.p+hit.n)),ko:hit.all?hit.k[1]:'',words:'',note:hit.all?hit.k[2]:''});i=hit.j}
+      const g=items.slice(i,hit.j),src=g.map(t=>t.src).join(' ').replace(/[哪啷嘟]/g,'㖿');o.push({role:'spell',src,read:this.fix(src,hit.k[3].slice(hit.p,hit.p+hit.n)),ko:hit.all?hit.k[1]:'',words:'',note:hit.all?hit.k[2]:''});i=hit.j}
     return o},
   /* 뜻, 낱말, 풀이에 적힌 주문 음도 정해진 음으로 */
   say(src,t){const h=String(src||'').replace(/[^\p{Script=Han}]/gu,'');t=String(t||'');if(/娑婆[訶啊呵阿]/.test(h))t=t.replace(/사[파바][하아가]/g,'사바하');if(h.includes('唵唵'))t=t.replace(/唵 ?\(옴\)/g,'唵(엄)');if(h.includes('吽哆'))t=t.replace(/[훔우][다치] ?[훔우][다치]/g,'훔치훔치');return t},
