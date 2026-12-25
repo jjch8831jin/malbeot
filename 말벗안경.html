@@ -474,8 +474,18 @@ const U={
     for(const d of [0,-1,1,-2,2,-3,3,-4,4])if(c+d<=w.length&&at(c+d))return w.slice(c+d);
     return w.slice(c)},
   /* 쉬지 않고 이어지는 말을 어디서 끊을지 */
+  /* 띄어쓰기 없는 말(일본말·중국말·태국말)은 문장째로. 아주 길 때만 낱말 사이에서 끊음 */
+  cutWhole(w){
+    for(let i=3;i<=w.length-2;i++)if(/[.?!。？！]["”’」]?$/.test(w[i-1]))return i;
+    if(w.length<60)return 0;
+    const at=new Set([...new Intl.Segmenter('ja',{granularity:'word'}).segment(w.join(''))].map(x=>x.index));let word=0,part=0,stop=0,txt='';
+    for(let i=1;i<=52;i++){txt+=w[i-1];if(i<24||!at.has(txt.length))continue;word=i;
+      if(/(、|は|が|を|に|て|ら|ど|し|ので|から)$/.test(txt))part=i;
+      if(/(です|ます|ました|でした|ません|でしょう|ください|だよ|だね|よね|のよ|わよ)$/.test(txt)&&!/^[がけかしよねのと]/.test(w[i]))stop=i}
+    return stop||part||word||52},
   cutAt(w){
-    const z=HAS.test(w[0]||'')?2:1;
+    if(w.some(x=>HAS.test(x)||SEA.test(x)))return this.cutWhole(w);
+    const z=1;
     for(let i=3;i<=w.length-2;i++){if(/[.?!。？！]["”’]?$/.test(w[i-1])&&!/^(mr|mrs|ms|dr|st|u\.?s|u\.?k)\.$/i.test(w[i-1]))return i;if(i>=this.comma*z&&/[,;:、]$/.test(w[i-1]))return i}
     return w.length>=this.long*z?this.cut*z:0},
   join(){return null},open(){return false},
@@ -544,16 +554,6 @@ const V=Object.assign(Object.create(U),{
     else if(u.t?.head)this.seal(u,[]);
     else if(u.t){const i=this.list.indexOf(u.t);if(i>=0)this.list.splice(i,1);this.draw()}
     u.done=true},
-  /* 영화·뉴스: 띄어쓰기 없는 말(일본말·중국말·태국말)은 문장째로. 아주 길 때만 낱말 사이에서 끊음 */
-  cutAt(w){
-    if(!w.some(x=>HAS.test(x)||SEA.test(x)))return U.cutAt.call(this,w);
-    for(let i=3;i<=w.length-2;i++)if(/[.?!。？！]["”’」]?$/.test(w[i-1]))return i;
-    if(w.length<60)return 0;
-    const at=new Set([...new Intl.Segmenter('ja',{granularity:'word'}).segment(w.join(''))].map(x=>x.index));let word=0,part=0,stop=0,txt='';
-    for(let i=1;i<=52;i++){txt+=w[i-1];if(i<24||!at.has(txt.length))continue;word=i;
-      if(/(、|は|が|を|に|て|ら|ど|し|ので|から)$/.test(txt))part=i;
-      if(/(です|ます|ました|でした|ません|でしょう|ください|だよ|だね|よね|のよ|わよ)$/.test(txt)&&!/^[がけかしよねのと]/.test(w[i]))stop=i}
-    return stop||part||word||52},
   /* 조사로 끝나 말이 덜 끝난 일본말. 곧이어 나오는 말과 한 줄로 합쳐 다시 번역 */
   open(x){return /[\u3040-\u30ff]/.test(x)&&(/(は|が|を|に|へ|と|も|や|ば|ら|っ|お|ご|、)$/.test(x)||x.length>=10&&/[てで]$/.test(x))},
   join(rest){const p=this.list.at(-1);if(!p?.open||Date.now()-p.end>2000||p.en.length+rest.length>58||!HAS.test(rest.join('')))return null;
