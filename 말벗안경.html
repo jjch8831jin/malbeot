@@ -768,8 +768,9 @@ async function start(want='mic'){
     stream=new MediaStream(pcs.getAudioTracks());
   }else{
     const keep=mics?.getAudioTracks()[0],how=mode==='talk'?(EAR.on?{...CLEAN,echoCancellation:false}:CLEAN):PLAIN;
-    if(keep?.readyState==='live'){keep.enabled=true;/* 한 번 허용한 마이크를 이어 씀 */await keep.applyConstraints(how).catch(()=>{})}
-    else try{mics=await navigator.mediaDevices.getUserMedia({audio:how})}
+    /* 한 번 허용한 마이크를 이어 쓰되, 메아리·잡음 지우기가 이 메뉴와 맞지 않으면 새로 켬 (켜져 있으면 이 기기에서 나는 노래까지 지워짐) */
+    const as=JSON.stringify(how);if(keep?.readyState==='live'&&mics.as===as)keep.enabled=true;
+    else try{keep?.stop();mics=await navigator.mediaDevices.getUserMedia({audio:how});mics.as=as}
     catch(e){msg(e.name==='NotFoundError'?'마이크를 찾지 못했습니다.':'마이크를 쓸 수 없습니다. 주소창 옆 설정에서 마이크를 허용해 주세요.',9000);return}
     if(EAR.on)await EAR.phoneMic(how);
     stream=mics;
@@ -958,7 +959,7 @@ const EAR={
     return l.some(bt)?l.find(d=>/speakerphone|스피커폰/i.test(d.label))||l.find(d=>!bt(d)):null},
   async phoneMic(how){
     const d=await this.pick(),t=mics.getAudioTracks()[0];if(!d||t.getSettings().deviceId===d.deviceId)return;
-    try{const m=await navigator.mediaDevices.getUserMedia({audio:{...how,deviceId:{exact:d.deviceId}}});t.stop();mics=m}catch{}}
+    try{const m=await navigator.mediaDevices.getUserMedia({audio:{...how,deviceId:{exact:d.deviceId}}});t.stop();mics=m;mics.as=JSON.stringify(how)}catch{}}
 };
 $('#ear').onclick=()=>EAR.toggle();EAR.draw();
 let plug;navigator.mediaDevices?.addEventListener?.('devicechange',()=>{clearTimeout(plug);plug=setTimeout(async()=>{
