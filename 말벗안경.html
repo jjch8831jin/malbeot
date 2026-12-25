@@ -216,6 +216,18 @@ body:not(.view) .b{font-size:15px;padding:6px 4px}body:not(.view) #ear{padding:6
 #pgCopy:disabled{color:var(--sub);opacity:.75}
 .pg.nm{padding:10px 0 0;border:0;font-size:19px;color:var(--sub)}.pg.nm b{font-family:'Noto Serif CJK KR','Noto Serif KR',Batang,serif;font-weight:600;margin-right:10px}.pg.nm.now{color:#e66a00}
 #pgEar,#pgEar span{white-space:nowrap}#sheet .act button{padding-left:6px;padding-right:6px;gap:7px;font-size:17px}.hm{padding:14px 0}.hm h4{margin:0;font:600 23px/1.5 'Noto Serif CJK KR','Noto Serif KR',Batang,serif;letter-spacing:.02em;word-break:keep-all}.hm em{display:block;font-style:normal;font-size:19px;font-weight:600;line-height:1.5;color:var(--mine);margin:2px 0 7px;word-break:keep-all}.hm p{word-break:keep-all;line-height:1.5}.hm q{quotes:none;display:block;font-size:17px;line-height:1.5;color:var(--sub);margin-top:6px;word-break:keep-all}.hm q b{color:var(--ink);margin-right:7px}
+/* 내 말 별, 크게 보여주기 */
+.S{display:none}.row{position:relative}.star{display:none;position:absolute;width:44px;height:44px;place-items:center;color:#ffc845;cursor:pointer;-webkit-tap-highlight-color:transparent}.star svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.star.on svg{fill:currentColor}
+.row.on>.star{display:grid;right:-9px;bottom:-3px}.row>.star svg{width:23px;height:23px}#hero .m{padding-right:16px}
+#side .my{position:relative;padding-right:58px}#side .star{display:grid;right:8px;top:4px;color:#d99a00}
+.view #bigBtn{display:none}
+#bs{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#0f2a3d}#bs[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#bs .t{display:grid;place-items:center;min-height:0;overflow:hidden;padding:0 20px}#bs .t bdi{display:block;max-width:100%;font-weight:800;letter-spacing:-.02em;line-height:1.16;word-break:normal;overflow-wrap:normal}
+#bs .f{display:flex;align-items:center;gap:12px;padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid #d5dfe5}#bs p{flex:1;min-width:0;margin:0;font-size:21px;line-height:1.35;color:#4c6472;font-weight:600}#bs .f button{height:58px;flex:none;border-radius:16px;border:2px solid #cbd8df;background:#fff;color:#0f2a3d;font-size:19px;font-weight:700;padding:0 20px}#bs #bsX{background:#0e3b52;border-color:#0e3b52;color:#fff}
+@media(max-width:589px){body:not(.view) .b .L{display:none}body:not(.view) .b .S{display:inline}body:not(.view) #ctl{grid-template-columns:repeat(2,minmax(0,1fr)) auto repeat(2,minmax(0,1fr));justify-content:normal;column-gap:0}}
+@media(min-width:590px){body:not(.view) #bigBtn{flex-direction:row;gap:10px}.row.on>.star{top:50%;bottom:auto;margin-top:-22px}.row>.star svg{width:26px;height:26px}#hero .m{padding-right:0}#hero .row{padding-right:52px}.row.on>.star{right:5px}}
+@media(max-width:379px){#hero .m{padding-right:6px;column-gap:8px}.row.on>.star{right:-13px}.row>.star svg{width:20px;height:20px}}
+@media(max-height:520px){body:not(.view) #ctl .b{padding:1px 8px}body:not(.view) #ctl .b svg{width:23px;height:23px}body:not(.view) #mic .ring{width:50px;height:50px}body:not(.view) #ctl{gap:1px;padding-top:4px;padding-bottom:4px}}
 </style></head><body>
 <div id="app">
 <header><h1>말벗 안경</h1><div id="tabs" role="tablist"><button role="tab" data-m="talk">대화</button><button role="tab" data-m="film">영화</button><button role="tab" data-m="song">노래</button><button role="tab" data-m="news">뉴스</button><button role="tab" data-m="cam">카메라</button></div><button id="lang" aria-haspopup="true" aria-expanded="false"><span></span><svg width="16" height="16" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 9l7 7 7-7"/></svg></button><button id="logBtn">기록</button><button id="keyBtn">API 키</button><div id="st" role="status">멈춤</div></header>
@@ -223,10 +235,11 @@ body:not(.view) .b{font-size:15px;padding:6px 4px}body:not(.view) #ear{padding:6
 <aside id="side"><h2>자주 쓰는 말</h2></aside>
 <section id="hero"></section>
 <nav id="ctl">
-<button class="b" id="sideBtn"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M5 5h14v10.5h-7.5L7.5 19v-3.5H5zM8.5 9h7M8.5 12h4.5"/></svg><i style="font-style:normal">자주 쓰는 말</i></button>
+<button class="b" id="sideBtn"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M5 5h14v10.5h-7.5L7.5 19v-3.5H5zM8.5 9h7M8.5 12h4.5"/></svg><i style="font-style:normal">내 말</i></button>
 <button class="b" id="mic" aria-label="듣기 시작"><div class="ring"><svg width="42" height="42" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></div><span>누르면 들음</span></button>
-<button class="b" id="say" disabled><svg width="32" height="32" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>소리로 들려주기</button>
-<button class="b" id="ear" aria-pressed="false"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M4 14v-1.5a8 8 0 0 1 16 0V14"/><rect x="3.5" y="13.5" width="4" height="6.5" rx="1.8"/><rect x="16.5" y="13.5" width="4" height="6.5" rx="1.8"/></svg><span>한국말로 듣기</span></button>
+<button class="b" id="say" disabled><svg width="32" height="32" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span class="L">소리로 들려주기</span><span class="S">들려주기</span></button>
+<button class="b" id="bigBtn" disabled><svg width="32" height="32" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9 15l3-7 3 7M10 13h4"/></svg><span class="L">크게 보여주기</span><span class="S">보여주기</span></button>
+<button class="b" id="ear" aria-pressed="false"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M4 14v-1.5a8 8 0 0 1 16 0V14"/><rect x="3.5" y="13.5" width="4" height="6.5" rx="1.8"/><rect x="16.5" y="13.5" width="4" height="6.5" rx="1.8"/></svg><span class="L">한국말로 듣기</span><span class="S">한국말 듣기</span></button>
 <div id="srcs"><button data-s="pc"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>컴퓨터 소리 듣기</span></button><button data-s="mic"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span>마이크로 듣기</span></button><button data-s="pip"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15.5h10"/></svg><span>자막 창 띄우기</span></button><button data-s="ear"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 14v-1.5a8 8 0 0 1 16 0V14"/><rect x="3.5" y="13.5" width="4" height="6.5" rx="1.8"/><rect x="16.5" y="13.5" width="4" height="6.5" rx="1.8"/></svg><span>한국말로 듣기</span></button></div>
 </nav></div>
 <div id="pick" hidden></div>
@@ -237,6 +250,7 @@ body:not(.view) .b{font-size:15px;padding:6px 4px}body:not(.view) #ear{padding:6
 <template id="i1"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></template><template id="i2"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 14v-1.5a8 8 0 0 1 16 0V14"/><rect x="3.5" y="13.5" width="4" height="6.5" rx="1.8"/><rect x="16.5" y="13.5" width="4" height="6.5" rx="1.8"/></svg></template>
 <section id="log" hidden aria-label="번역 기록"><div class="lh"><button id="logBack" aria-label="목록으로"><svg width="28" height="28" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="M15 5l-7 7 7 7"/></svg></button><h2>번역 기록</h2><button id="logX">닫기</button></div>
 <div id="logList"></div><div id="logOne"><div class="lt"></div><div class="lb"></div><div class="la"><button class="main" id="logCopy">모두 복사</button><button id="logDel">지우기</button></div></div></section>
+<dialog id="bs" aria-label="크게 보여주기"><div class="t"><bdi></bdi></div><div class="f"><p></p><button id="bsSay">들려주기</button><button id="bsX">닫기</button></div></dialog>
 <dialog id="delq"><form method="dialog"><h2>이 기록을 지울까요?</h2><p>지우면 되돌릴 수 없습니다.</p><div class="go"><button value="no">닫기</button><button value="ok" class="ok">지우기</button></div></form></dialog>
 <dialog id="dlg"><form method="dialog"><h2>제미나이 API 키 넣기</h2>
 <p>번역은 제미나이가 합니다. API 키는 이 기기에 한 번만 넣으면 됩니다.</p>
@@ -367,11 +381,20 @@ function drawTalk(){
   el.innerHTML=talk.map((t,i)=>`<div class="${t.me?'mine':'you'}${i===li?' now':''}"><div class="who">${t.me?'나':'상대'}</div><div class="k">${esc(t.me?plain(t.read):t.ko)||'…'}</div>${t.me?`<div class="orig"><bdi>${esc(t.en)}</bdi></div><div class="en">${esc(t.ko)}</div>`:`<div class="en"><bdi>${esc(t.en)}</bdi></div>`}</div>`).join('');
   el.scrollTop=el.scrollHeight;
 }
+/* 내 말: 별을 누른 말을 나라 말마다 이 기기에 모아 둠 */
+const STAR='<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg>';
+const MINE={l:(()=>{try{const a=JSON.parse(store.get('malbeot-mine')||'[]');return Array.isArray(a)?a.filter(x=>x&&x.k&&x.en&&x.read):[]}catch{return[]}})(),
+  at(c){return this.l.findIndex(x=>x.k===(c.l||LANG.k)&&x.en===c.en)},
+  has(c){return this.at(c)>=0},
+  flip(c){const i=this.at(c);if(i>=0)this.l.splice(i,1);else this.l.unshift({k:c.l||LANG.k,en:c.en,ko:c.ko,read:c.read});store.set('malbeot-mine',JSON.stringify(this.l));return i<0}};
+const star=c=>`<span class="star${MINE.has(c)?' on':''}" role="button" tabindex="0" aria-label="${MINE.has(c)?'내 말에서 빼기':'내 말에 저장'}">${STAR}</span>`;
+function starred(c,el){const on=MINE.flip(c);document.querySelectorAll('.star').forEach(x=>{if(x===el||x.closest('.row')&&cands[x.closest('.row').dataset.i]?.en===c.en){x.classList.toggle('on',on);x.setAttribute('aria-label',on?'내 말에서 빼기':'내 말에 저장')}});if(!el.closest('#side'))drawSide();else if(cands.length)drawHero()}
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('star')){e.preventDefault();e.target.click()}});
 function drawHero(){
-  const h=$('#hero');$('#say').disabled=!cands[sel]?.en;
+  const h=$('#hero');$('#say').disabled=$('#bigBtn').disabled=!cands[sel]?.en;
   if(!cands.length){h.className='';h.innerHTML='<div class="wait">내가 읽을 한글 발음이<br>여기에 크게 뜹니다</div><div class="tip">먼저 말하려면 한국말로 말씀하세요</div>';return}
   h.className=one?'one':'three';
-  h.innerHTML=`<div class="h"><span>${one?'이대로 읽으세요':'골라서 읽으세요'}</span><span>${cands.some(c=>/\[/.test(c.read))?'<u>●</u> 점 찍힌 글자는 세게':''}</span></div>`+cands.map((c,i)=>`<button class="row${i===sel&&c.en?' on':''}"${c.en?'':' disabled'} data-i="${i}">${one?'':`<div class="n">${i+1}</div>`}<div class="c"><div class="read">${mark(c.read)||'&nbsp;'}</div><div class="m"><bdi>${esc(c.en)||'&nbsp;'}</bdi><b>${esc(c.ko)}</b></div></div></button>`).join('')+(one?'':'<div class="tip">없으면 한국말로 말씀하세요</div>');
+  h.innerHTML=`<div class="h"><span>${one?'이대로 읽으세요':'골라서 읽으세요'}</span><span>${cands.some(c=>/\[/.test(c.read))?'<u>●</u> 점 찍힌 글자는 세게':''}</span></div>`+cands.map((c,i)=>`<button class="row${i===sel&&c.en?' on':''}"${c.en?'':' disabled'} data-i="${i}">${one?'':`<div class="n">${i+1}</div>`}<div class="c"><div class="read">${mark(c.read)||'&nbsp;'}</div><div class="m"><bdi>${esc(c.en)||'&nbsp;'}</bdi><b>${esc(c.ko)}</b></div></div>${c.en?star(c):''}</button>`).join('')+(one?'':'<div class="tip">없으면 한국말로 말씀하세요</div>');
   fit();
 }
 function fit(){
@@ -382,12 +405,16 @@ function fit(){
   t.scrollTop=t.scrollHeight}
 function show(list,single,keep){cands=list;one=single;if(!keep)sel=0;drawHero()}
 function addMine(c){const l=talk.at(-1);if(l&&l.me&&l.en===c.en)return;talk.push({me:true,...c});drawTalk()}
-let mt;function msg(t,ms=6000){const m=$('#msg');m.textContent=t;m.hidden=!t;clearTimeout(mt);if(t)mt=setTimeout(()=>m.hidden=true,ms)}
-$('#hero').onclick=e=>{const b=e.target.closest('.row');if(!b)return;sel=+b.dataset.i;document.querySelectorAll('.row').forEach((r,i)=>r.classList.toggle('on',i===sel))};
-let PHR=[];
+let mt;function msg(t,ms=6000){const m=$('#msg');m.textContent=t;m.hidden=!t;if(t&&$('#bs')?.open)$('#bs p').textContent=t;clearTimeout(mt);if(t)mt=setTimeout(()=>m.hidden=true,ms)}
+$('#hero').onclick=e=>{const b=e.target.closest('.row');if(!b)return;const s=e.target.closest('.star');if(s&&b.classList.contains('on')){starred(cands[b.dataset.i],s);return}sel=+b.dataset.i;document.querySelectorAll('.row').forEach((r,i)=>r.classList.toggle('on',i===sel))};
+let PHR=[],MY=[];
+function drawSide(){
+  MY=MINE.l.filter(x=>x.k===LANG.k);const b=(p,a,x='')=>`<button ${a}>${esc(p.ko)}<span>${esc(plain(p.read))}</span><bdi>${esc(p.en)}</bdi>${x}</button>`;
+  $('#side').innerHTML=(MY.length?'<h2>내 말</h2>'+MY.map((p,i)=>b(p,`class="my" data-m="${i}"`,star({...p,l:p.k}))).join(''):'')+'<h2>자주 쓰는 말</h2>'+PHR.map((p,i)=>b(p,`data-i="${i}"`)).join('');
+}
 function setLang(l,byHand){
   if(!l)return;const same=l.k===LANG.k&&PHR.length;LANG=l;store.set('malbeot-lang',l.k);if(same)return;
-  $('#lang span').textContent=l.n;PHR=phrases();$('#side').innerHTML='<h2>자주 쓰는 말</h2>'+PHR.map((p,i)=>`<button data-i="${i}">${p.ko}<span>${plain(p.read)}</span><bdi>${esc(p.en)}</bdi></button>`).join('');$('#side').scrollTop=0;
+  $('#lang span').textContent=l.n;PHR=phrases();drawSide();$('#side').scrollTop=0;
   if(byHand&&cands.length){cands=[];shownSeq=seq+.5;drawHero()}
 }
 function pick(o){
@@ -398,8 +425,14 @@ function pick(o){
 $('#lang').onclick=e=>{e.stopPropagation();pick($('#pick').hidden)};
 $('#pick').onclick=e=>{const b=e.target.closest('button');if(b){setLang(langOf(b.dataset.k),true);pick(false)}};
 document.addEventListener('click',e=>{if(!e.target.closest('#pick'))pick(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')pick(false)});addEventListener('resize',()=>pick(false));
-$('#side').onclick=e=>{const b=e.target.closest('button');if(b){shownSeq=seq+.5;show([PHR[b.dataset.i]],true);side(false)}};
-function side(o){$('#side').classList.toggle('open',o);$('#sideBtn i').textContent=o?'대화로 돌아가기':'자주 쓰는 말'}
+$('#side').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.m?{...MY[b.dataset.m],l:MY[b.dataset.m].k}:PHR[b.dataset.i],s=e.target.closest('.star');if(s){starred(p,s);return}shownSeq=seq+.5;show([p],true);side(false)};
+function side(o){if(o){drawSide();$('#side').scrollTop=0}$('#side').classList.toggle('open',o);$('#sideBtn i').textContent=o?'대화로':'내 말'}
+/* 크게 보여주기: 고른 말을 상대 나라 글자로 화면 가득 */
+const BIG={
+  open(){const c=cands[sel];if(!c?.en)return;const d=$('#bs'),t=$('#bs .t bdi');t.textContent=c.en;t.lang=c.l||LANG.k;$('#bs p').textContent=c.ko||'';if(!d.open)d.showModal();this.fit()},
+  fit(){const w=$('#bs .t'),t=$('#bs .t bdi');if(!$('#bs').open)return;let z=Math.min(innerWidth*.3,innerHeight*.34,230);const over=()=>t.offsetHeight>w.clientHeight-32||t.scrollWidth>w.clientWidth-40;
+    do t.style.fontSize=z+'px';while(over()&&(z*=.94)>22)}};
+$('#bigBtn').onclick=()=>BIG.open();$('#bsX').onclick=()=>$('#bs').close();$('#bsSay').onclick=()=>$('#say').click();addEventListener('resize',()=>BIG.fit());
 $('#sideBtn').onclick=()=>side(!$('#side').classList.contains('open'));
 addEventListener('resize',()=>cands.length&&fit());
 
